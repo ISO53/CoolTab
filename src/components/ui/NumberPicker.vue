@@ -1,8 +1,12 @@
 <template>
     <div class="number-picker">
-        <button class="btn" :class="{disabled: modelValue === min}" @click="updateNumber('-')">-</button>
+        <button class="btn" :class="{disabled: modelValue === min}" @click="updateNumber('-')">
+            <Icon name="minus" />
+        </button>
         <h1>{{ modelValue }}</h1>
-        <button class="btn" :class="{disabled: modelValue === max}" @click="updateNumber('+')">+</button>
+        <button class="btn" :class="{disabled: modelValue === max}" @click="updateNumber('+')">
+            <Icon name="plus" />
+        </button>
     </div>
 </template>
 
@@ -51,7 +55,7 @@ export default {
     align-items: center;
     background-color: var(--color-secondary-background);
     color: var(--color-secondary-text);
-    width: 100%;
+    width: 130px;
     height: 40px;
     border-radius: 12px;
     border: 1px solid var(--color-border-line);
@@ -60,19 +64,25 @@ export default {
     font-family: Satoshi-Regular;
 }
 
-/* Equal thirds; the number's side borders draw the two dividers */
+/* Square end caps; the number's side borders draw the two dividers */
 .btn {
-    flex: 1;
     height: 100%;
+    aspect-ratio: 1;
+    flex-shrink: 0;
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: 0;
     background-color: transparent;
     border: none;
     outline: none;
     color: var(--color-secondary-text);
-    font-size: 1.2rem;
     cursor: pointer;
+}
+
+.btn svg {
+    width: 1rem;
+    height: 1rem;
 }
 
 .btn:hover {

@@ -94,7 +94,7 @@ export default {
 	gap: 8px;
 	background-color: var(--color-secondary-background);
 	color: var(--color-secondary-text);
-	width: 100%;
+	width: 160px;
 	height: 40px;
 	padding: 0 10px 0 12px;
 	border-radius: 12px;
