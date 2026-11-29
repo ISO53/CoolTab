@@ -98,21 +98,13 @@ async function rotate(settingsStore, today, force) {
     const data = await response.json();
     const candidates = Array.isArray(data.wallpapers) ? data.wallpapers : [];
 
-    if (candidates.length === 0) {
-        // Starved cell — the palette filter left nothing to show. Keep
-        // yesterday's (which matches by construction) and tell the server
-        // so pool sizing can be tuned from the request logs.
-        reportFallback(cell.theme, cell.family, "empty");
-        return;
-    }
+    // Starved cell, the palette filter left nothing to show. Keep yesterday's.
+    if (candidates.length === 0) return;
 
     // Exclude the currently applied photo so a new day is actually fresh.
     const currentId = force ? null : (stored?.id ?? settingsStore.dailyWallpaper?.id);
     const fresh = currentId ? candidates.filter((photo) => photo.id !== currentId) : candidates;
-    if (fresh.length === 0) {
-        reportFallback(cell.theme, cell.family, "excluded");
-        return;
-    }
+    if (fresh.length === 0) return;
 
     const photo = fresh[Math.floor(Math.random() * fresh.length)];
     const wallpaper = {
@@ -142,14 +134,4 @@ async function rotate(settingsStore, today, force) {
             body: JSON.stringify({url: photo.download_location}),
         }).catch(() => {});
     }
-}
-
-/** Fire-and-forget analytics ping the admin dashboard aggregates per cell. */
-function reportFallback(theme, family, reason) {
-    const params = new URLSearchParams({
-        theme,
-        palette: family || "any",
-        reason,
-    });
-    fetch(`${API_URL}/wallpaper-fallback?${params.toString()}`, {method: "POST"}).catch(() => {});
 }
