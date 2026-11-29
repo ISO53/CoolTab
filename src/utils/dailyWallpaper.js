@@ -2,8 +2,7 @@ import { useSettingsStore } from "@/settings";
 import { getPaletteColors } from "@/utils/colorPaletteData";
 
 const API_URL = "https://cool-tab-api.vercel.app/api";
-const ROTATION_LOCK_KEY = "daily-wallpaper-lock";
-const ROTATION_LOCK_MS = 30000;
+const CACHE_KEY = "daily-wallpaper-cache";
 
 /** Local calendar date string (YYYY-MM-DD) — the rotation clock. */
 function localDate() {
@@ -24,48 +23,75 @@ function buildDisplayUrl(rawUrl) {
     return `${rawUrl}&w=${width}&q=80&fm=jpg&fit=max`;
 }
 
+function getCurrentCell(settingsStore) {
+    const theme = settingsStore.colorPalette?.theme === "Light" ? "Light" : "Dark";
+    // "Keep my palette" restricts the cell to the user's chosen family;
+    // "Follow wallpaper" accepts any family in the user's theme.
+    const family =
+        settingsStore.wallpaperColors === "Keep my palette"
+            ? settingsStore.colors?.name || null
+            : null;
+    return { theme, family, key: `${theme}:${family || "any"}` };
+}
+
+function applyWallpaper(settingsStore, wallpaper, theme) {
+    if (settingsStore.wallpaperColors === "Follow wallpaper" && wallpaper.palette) {
+        const palette = getPaletteColors(wallpaper.palette, theme);
+        if (palette) {
+            settingsStore.setColorPalette({ color: wallpaper.palette, theme });
+            settingsStore.setColors(palette);
+        }
+    }
+    if (settingsStore.dailyWallpaper?.id !== wallpaper.id) {
+        settingsStore.setDailyWallpaper(wallpaper);
+    }
+}
+
 /**
  * Runs one rotation if it is due. Safe to call on every tab open: it exits
- * early when today's wallpaper is already applied, and a short-lived
- * localStorage lock keeps simultaneously restored tabs from racing.
+ * early when today's wallpaper is already applied, and a Web Lock keeps
+ * simultaneously restored tabs and rapid palette switches from racing.
  * @param {Object} [options]
  * @param {Boolean} [options.force] Rotate even if today is already applied
  *   (used right after enabling the feature, or after a palette/theme change).
  */
 export async function rotateDailyWallpaper({ force = false } = {}) {
     const settingsStore = useSettingsStore();
-
     if (settingsStore.dailyWallpapers !== "Enabled") return;
 
     const today = localDate();
     if (!force && settingsStore.dailyWallpaper?.date === today) return;
 
-    // Cross-tab lock: another tab restored alongside this one may already
-    // be rotating (browser restart, multiple new tabs at once).
-    const lockedAt = parseInt(localStorage.getItem(ROTATION_LOCK_KEY));
-    if (Date.now() - (lockedAt || 0) < ROTATION_LOCK_MS) return;
-    localStorage.setItem(ROTATION_LOCK_KEY, String(Date.now()));
-
     try {
-        await rotate(settingsStore, today, force);
+        await navigator.locks.request("daily-wallpaper", () => rotate(settingsStore, today, force));
     } catch (e) {
         console.error("Daily wallpaper rotation failed:", e);
-    } finally {
-        localStorage.removeItem(ROTATION_LOCK_KEY);
     }
 }
 
 async function rotate(settingsStore, today, force) {
-    const theme = settingsStore.colorPalette?.theme === "Light" ? "Light" : "Dark";
-    // "Keep my palette" restricts the cell to the user's chosen family;
-    // "Follow wallpaper" accepts any family in the user's theme.
-    const family =
-        settingsStore.wallpaperColors === "Keep my palette"
-            ? settingsStore.colors?.name
-            : null;
+    if (settingsStore.dailyWallpapers !== "Enabled") return;
 
-    const params = new URLSearchParams({ theme });
-    if (family) params.set("palette", family);
+    // Another tab may have already rotated while we waited on the lock.
+    const stored = JSON.parse(localStorage.getItem("daily-wallpaper"));;
+    if (!force && stored?.date === today) {
+        const theme = settingsStore.colorPalette?.theme === "Light" ? "Light" : "Dark";
+        applyWallpaper(settingsStore, stored, theme);
+        return;
+    }
+
+    const cell = getCurrentCell(settingsStore);
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY));;
+    const cache = cached?.date === today && cached.picks ? cached : { date: today, picks: {} };
+
+    // Keep one wallpaper per (theme, palette) cell for the entire day.
+    if (cache.picks[cell.key]) {
+        applyWallpaper(settingsStore, cache.picks[cell.key], cell.theme);
+        return;
+    }
+
+    const params = new URLSearchParams({ theme: cell.theme });
+    if (cell.family) params.set("palette", cell.family);
 
     const response = await fetch(`${API_URL}/wallpaper-pool?${params.toString()}`);
     if (!response.ok) return; // server hiccup: keep yesterday's wallpaper
@@ -76,29 +102,20 @@ async function rotate(settingsStore, today, force) {
         // Starved cell — the palette filter left nothing to show. Keep
         // yesterday's (which matches by construction) and tell the server
         // so pool sizing can be tuned from the request logs.
-        reportFallback(theme, family, "empty");
+        reportFallback(cell.theme, cell.family, "empty");
         return;
     }
 
-    // Exclude the currently applied photo so the day is actually fresh.
-    const currentId = force ? null : settingsStore.dailyWallpaper?.id;
+    // Exclude the currently applied photo so a new day is actually fresh.
+    const currentId = force ? null : (stored?.id ?? settingsStore.dailyWallpaper?.id);
     const fresh = currentId ? candidates.filter((photo) => photo.id !== currentId) : candidates;
     if (fresh.length === 0) {
-        reportFallback(theme, family, "excluded");
+        reportFallback(cell.theme, cell.family, "excluded");
         return;
     }
 
     const photo = fresh[Math.floor(Math.random() * fresh.length)];
-
-    if (settingsStore.wallpaperColors === "Follow wallpaper" && photo.palette) {
-        const palette = getPaletteColors(photo.palette, theme);
-        if (palette) {
-            settingsStore.setColorPalette({color: photo.palette, theme});
-            settingsStore.setColors(palette);
-        }
-    }
-
-    settingsStore.setDailyWallpaper({
+    const wallpaper = {
         id: photo.id,
         url: buildDisplayUrl(photo.url),
         color: photo.color,
@@ -107,7 +124,14 @@ async function rotate(settingsStore, today, force) {
         credit: photo.credit,
         download_location: photo.download_location,
         date: today,
-    });
+    };
+
+    cache.picks[cell.key] = wallpaper;
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+
+    if (getCurrentCell(settingsStore).key === cell.key) {
+        applyWallpaper(settingsStore, wallpaper, cell.theme);
+    }
 
     // Mandatory Unsplash download tracking, routed through our proxy so the
     // access key stays server-side. Fire-and-forget.
