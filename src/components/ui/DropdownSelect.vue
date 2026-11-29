@@ -123,8 +123,8 @@ export default {
 }
 
 .dropdown-value svg {
-	width: 1.1rem;
-	height: 1.1rem;
+	width: 1.2rem;
+	height: 1.2rem;
 	flex-shrink: 0;
 }
 
@@ -165,8 +165,8 @@ export default {
 }
 
 .dropdown-option svg {
-	width: 1.1rem;
-	height: 1.1rem;
+	width: 1.2rem;
+	height: 1.2rem;
 	flex-shrink: 0;
 }
 
