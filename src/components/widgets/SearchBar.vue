@@ -59,7 +59,7 @@ export default {
     container-type: size;
     background: transparent;
     border: none;
-    color: var(--color-tertiary-text);
+    color: var(--color-secondary-text);
     font-family: Satoshi-Regular;
     cursor: text;
     text-align: left;
@@ -70,15 +70,16 @@ export default {
 }
 
 .search-logo {
-    width: 100cqh;
-    height: 100cqh;
+    width: 90cqh;
+    height: 90cqh;
     flex-shrink: 0;
+    margin-right: 20cqh;
 }
 
 .search-hint {
     margin-left: 5cqh;
     font-size: 60cqh;
-    color: var(--color-tertiary-text);
+    color: var(--color-secondary-text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
