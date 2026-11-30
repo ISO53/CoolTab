@@ -5,7 +5,16 @@
         </div>
 
         <!-- Filter -->
-        <DropdownSelect v-model="filter" :values="filterOptions" />
+        <div class="styles-tabs">
+            <button :class="['styles-tab', {selected: filter === 'My Styles'}]" @click="filter = 'My Styles'">
+                <Icon name="user" />
+                My Styles
+            </button>
+            <button :class="['styles-tab', {selected: filter === 'Community'}]" @click="filter = 'Community'">
+                <Icon name="user-group" />
+                Community
+            </button>
+        </div>
 
         <!-- Content -->
         <div class="styles-section">
@@ -41,7 +50,6 @@
 import {useSettingsStore} from "@/settings";
 import StyleCard from "./StyleCard.vue";
 import CommunityStyles from "./CommunityStyles.vue";
-import DropdownSelect from "./DropdownSelect.vue";
 import FloatingButton from "./FloatingButton.vue";
 
 export default {
@@ -49,7 +57,6 @@ export default {
     components: {
         StyleCard,
         CommunityStyles,
-        DropdownSelect,
         FloatingButton,
     },
     data() {
@@ -57,10 +64,6 @@ export default {
             settingsStore: useSettingsStore(),
             saving: false,
             filter: "My Styles",
-            filterOptions: [
-                {label: "My Styles", icon: "user"},
-                {label: "Community", icon: "explore"},
-            ],
         };
     },
     computed: {
@@ -149,6 +152,48 @@ export default {
     flex: 1;
     /* Keep the last card clear of the floating save button */
     padding-bottom: 70px;
+}
+
+.styles-tabs {
+    display: flex;
+    gap: 4px;
+    background-color: var(--color-secondary-background);
+    width: 100%;
+    height: 40px;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-line);
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.styles-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--color-secondary-text);
+    font-family: Satoshi-Regular;
+    font-size: 1rem;
+}
+
+.styles-tab svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.styles-tab:hover {
+    background-color: color-mix(in srgb, var(--color-tertiary-text), transparent 80%);
+}
+
+.styles-tab.selected {
+    background-color: color-mix(in srgb, var(--color-tertiary-background), transparent 50%);
+    color: var(--color-primary-text);
 }
 
 .styles-grid {
