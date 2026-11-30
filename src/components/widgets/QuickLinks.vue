@@ -1,7 +1,7 @@
 <template>
     <div
         class="quick-links"
-        :class="settingsStore.quickLinks.orientation === 'Vertical' ? 'vertical' : 'horizontal'"
+        :class="[settingsStore.quickLinks.orientation === 'Vertical' ? 'vertical' : 'horizontal', {grayscale: settingsStore.quickLinks.grayscale}]"
         :style="{ '--gap': GAP }"
     >
         <a
@@ -165,10 +165,13 @@ export default {
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: 50%;
+}
+
+.grayscale .link {
     filter: grayscale(100%);
 }
 
-.link:hover {
+.grayscale .link:hover {
     filter: grayscale(0%);
 }
 

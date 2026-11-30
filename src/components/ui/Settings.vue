@@ -129,23 +129,30 @@ const SETTINGS_GROUPS = [
 			type: "stocks",
 			set: (s, tickers) => s.setStock({...s.stock, tickers}),
 		},
-		{
-			title: "Quick Links Orientation",
-			description: "Lay the quick links out vertically or horizontally.",
-			type: "dropdown",
-			values: ["Vertical", "Horizontal"],
-			get: (s) => s.quickLinks.orientation,
-			set: (s, value) => {
-				s.setQuickLinks({...s.quickLinks, orientation: value});
-				// The QuickLinks widget flips its grid with the orientation,
-				// so its width and height swap too.
-				const widgets = s.widgets.map((w) => {
-					if (w.name !== "QuickLinks") return w;
-					return {...w, resize: value.toLowerCase(), width: w.height, height: w.width};
-				});
-				s.setWidgets(widgets);
+			{
+				title: "Quick Links Orientation",
+				description: "Lay the quick links out vertically or horizontally.",
+				type: "dropdown",
+				values: ["Vertical", "Horizontal"],
+				get: (s) => s.quickLinks.orientation,
+				set: (s, value) => {
+					s.setQuickLinks({...s.quickLinks, orientation: value});
+					// The QuickLinks widget flips its grid with the orientation,
+					// so its width and height swap too.
+					const widgets = s.widgets.map((w) => {
+						if (w.name !== "QuickLinks") return w;
+						return {...w, resize: value.toLowerCase(), width: w.height, height: w.width};
+					});
+					s.setWidgets(widgets);
+				},
 			},
-		},
+			{
+				title: "Quick Links Grayscale",
+				description: "Show quick link favicons in grayscale until hovered. Turn off to keep their original colors.",
+				type: "toggle",
+				get: (s) => s.quickLinks.grayscale,
+				set: (s, value) => s.setQuickLinks({...s.quickLinks, grayscale: value}),
+			},
 		{
 			title: "Widget Area Columns",
 			description: "Width of the widget grid; widgets snap to these columns.",

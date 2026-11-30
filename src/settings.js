@@ -664,12 +664,13 @@ function getStock() {
 }
 
 /**
- * @returns {{orientation: String}}
+ * @returns {{orientation: String, grayscale: Boolean}}
  */
 function getQuickLinks() {
     const quickLinks = localStorage.getItem("quick-links");
     const def = {
         orientation: "Horizontal",
+        grayscale: true,
     };
 
     if (quickLinks) {
@@ -678,7 +679,7 @@ function getQuickLinks() {
             delete parsed.images; // Cleanup legacy data
             delete parsed.links; // Links were replaced by topSites
             delete parsed.open_link_in; // Merged into "open-search-result-in"
-            return parsed;
+            return {...def, ...parsed}; // Defaults fill fields added later
         } catch {
             return def;
         }
