@@ -2,7 +2,7 @@
     <div
         class="quick-links"
         :class="settingsStore.quickLinks.orientation === 'Vertical' ? 'vertical' : 'horizontal'"
-            :style="{ '--n': count, '--gap': GAP }"
+        :style="{ '--gap': GAP }"
     >
         <a
             v-for="site in visibleSites"
@@ -108,7 +108,7 @@ export default {
 	height: 100%;
     display: flex;
     container-type: size;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
 }
 
@@ -116,10 +116,9 @@ export default {
     flex-direction: column;
 }
 
-/* Slots fund their share of the gaps: flex gap on the container itself can't use container units. */
 .vertical a {
     width: 100%;
-    height: calc((100cqh - (var(--n) - 1) * var(--gap) * 100cqw) / var(--n));
+    height: 100cqw;
     margin-bottom: calc(var(--gap) * 100cqw);
     justify-content: center;
 }
@@ -138,7 +137,7 @@ export default {
 }
 
 .horizontal a {
-    width: calc((100cqw - (var(--n) - 1) * var(--gap) * 100cqh) / var(--n));
+    width: 100cqh;
     height: 100%;
     margin-right: calc(var(--gap) * 100cqh);
     justify-content: center;
