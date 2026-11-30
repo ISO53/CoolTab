@@ -23,6 +23,7 @@ export const useSettingsStore = defineStore("settings", {
         widgetBackground: localStorage.getItem("widget-background") || "Color",
         colors: getColors(),
         colorPalette: getColorPalette(),
+        theme: localStorage.getItem("theme") || getColorPalette().theme,
         currentVersion: pkg?.version ? pkg.version : "0.0.0",
         savedVersion: getSavedVersion(),
         releaseNotes: null,
@@ -226,6 +227,10 @@ export const useSettingsStore = defineStore("settings", {
         setColorPalette(palette) {
             this.colorPalette = palette;
             storeInLocalStorage("color-palette", JSON.stringify(palette));
+        },
+        setTheme(theme) {
+            this.theme = theme;
+            storeInLocalStorage("theme", theme);
         },
         dismissUpdatePopup() {
             this.setSavedVersion(this.currentVersion);
