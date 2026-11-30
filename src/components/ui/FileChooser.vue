@@ -3,12 +3,12 @@
         <input id="file-input" type="file" accept="image/*" @change="handleFileChange" hidden />
 
         <label for="file-input">
-            <p class="file-text" v-if="!settingsStore.backgroundImageFileName">Choose Your Image</p>
+            <p class="file-text" v-if="!settingsStore.backgroundImageFileName">Choose Image</p>
             <p class="filename" v-if="settingsStore.backgroundImageFileName">
                 {{ settingsStore.backgroundImageFileName }}
             </p>
 
-            <Icon v-if="settingsStore.backgroundImage === null" class="folder-logo" name="folder" />
+            <Icon v-if="settingsStore.backgroundImage === null" class="image-plus-logo" name="image-plus" />
 
             <Icon v-if="settingsStore.backgroundImage !== null" class="trash-logo" name="delete" @click.prevent="trash" />
         </label>
@@ -50,43 +50,51 @@ label {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    align-items: center;
     background-color: var(--color-secondary-background);
     color: var(--color-secondary-text);
-    width: 100%;
-    padding: 8px 12px 8px 12px;
-    border-radius: 10px;
+	width: 180px;
+	height: 40px;
+	padding: 0 10px 0 12px;
+	border-radius: 12px;
     cursor: pointer;
     text-align: left;
-    border: 2px solid var(--color-border-line);
+	border: 1px solid var(--color-border-line);
     transition: color 200ms ease;
     user-select: none;
+	font-size: 1rem;
+	font-family: Satoshi-Regular;
 }
 
 label:hover {
     color: var(--color-primary-text);
 }
 
-.folder-logo {
-    width: 1.4rem;
-    height: 1.4rem;
+/* ImagePlus reads heavier than Trash2 at this size (its r=2 circle fills in);
+   thin it to match */
+.image-plus-logo {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+    stroke-width: 1.75px;
 }
 
-label:hover .folder-logo {
+label:hover .image-plus-logo {
     color: var(--color-primary-text);
 }
 
 .filename {
-    width: 80%;
+    flex: 1;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    display: flex;
-    align-items: center;
 }
 
 .trash-logo {
-    width: 1.4rem;
-    height: 1.4rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
 }
 
 .trash-logo:hover {

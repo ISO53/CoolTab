@@ -83,15 +83,7 @@ export default {
 };
 </script>
 
-<style>
-.page-title {
-    font-family: Satoshi-Bold;
-    font-size: 1.2rem;
-    color: var(--color-primary-text);
-    margin: 0 0 16px 0;
-    flex-shrink: 0;
-}
-
+<style scoped>
 .widget-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);

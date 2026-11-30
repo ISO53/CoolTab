@@ -1,48 +1,61 @@
 <template>
     <div class="search-wrapper">
-        <div class="dropdown-select" @click="toggleDropdown" v-click-outside="closeDropdown">
-            <input
-                class="form-input"
-                type="text"
-                v-model="inputValue"
-                @input="debouncedSearch"
-                :placeholder="isOpen ? 'Search ticker...' : modelValue.length + ' stocks selected.'"
-                @click.stop="openDropdown"
-            />
-            <ul v-if="isOpen" class="dropdown-options" @click.stop>
-                <template v-if="inputValue && isSearching">
-                    <li class="dropdown-option"><p class="loading">Searching...</p></li>
-                </template>
-                <template v-else-if="inputValue && searchResults.length">
-                    <li
-                        v-for="(result, index) in searchResults"
-                        :key="'res-' + index"
-                        class="dropdown-option search-result"
-                        @click="addValue(result.symbol)"
-                    >
-                        <div class="result-info">
-                            <p class="symbol">{{ result.symbol }}</p>
-                            <p class="shortname">{{ result.shortname || result.longname || result.typeDisp }}</p>
-                        </div>
-                        <span class="exchange">{{ result.exchDisp }}</span>
-                    </li>
-                </template>
-                <template v-else-if="inputValue">
-                    <li class="dropdown-option"><p class="loading">No results found.</p></li>
-                </template>
-                <template v-else>
-                    <li v-for="(value, index) in modelValue" :key="'sel-' + index" class="dropdown-option">
-                        <p>{{ value }}</p>
-                        <button @click="removeValue(index)" class="delete-button">
-                            <Icon name="close" />
-                        </button>
-                    </li>
-                    <li v-if="!modelValue.length" class="dropdown-option">
-                        <p class="loading">No stocks selected.</p>
-                    </li>
-                </template>
-            </ul>
-            <Icon name="keyboard-arrow-down" class="arrow-logo" :class="{rotate: isOpen}" />
+        <div :class="['dropdown-select', {open: isOpen}]" @click.stop="toggleDropdown" v-click-outside="closeDropdown">
+            <template v-if="!isOpen">
+                <p class="trigger-label">{{ modelValue.length }} stocks selected.</p>
+                <Icon name="keyboard-arrow-down" class="arrow-logo" />
+            </template>
+
+            <!-- Open: one panel replacing the trigger; the searchbar is its first
+                 row, sitting exactly where the trigger was -->
+            <div v-else class="dropdown-options" @click.stop>
+                <div class="search-row">
+                    <input
+                        ref="searchInput"
+                        class="form-input"
+                        type="text"
+                        v-model="inputValue"
+                        @input="debouncedSearch"
+                        placeholder="Search ticker..."
+                    />
+                    <Icon name="keyboard-arrow-down" class="arrow-logo" @click.stop="toggleDropdown" />
+                </div>
+
+                <ul class="options-list">
+                    <template v-if="inputValue && isSearching">
+                        <li class="dropdown-option"><p class="loading">Searching...</p></li>
+                    </template>
+                    <template v-else-if="inputValue && searchResults.length">
+                        <li
+                            v-for="(result, index) in searchResults"
+                            :key="'res-' + index"
+                            class="dropdown-option search-result"
+                            @click="addValue(result.symbol)"
+                        >
+                            <div class="result-info">
+                                <p class="symbol">{{ result.symbol }}</p>
+                                <p class="shortname">{{ result.shortname || result.longname || result.typeDisp }}</p>
+                            </div>
+                            <Icon v-if="modelValue.includes(result.symbol)" name="check" class="check-logo" />
+                            <span v-else class="exchange">{{ result.exchDisp }}</span>
+                        </li>
+                    </template>
+                    <template v-else-if="inputValue">
+                        <li class="dropdown-option"><p class="loading">No results found.</p></li>
+                    </template>
+                    <template v-else>
+                        <li v-for="(value, index) in modelValue" :key="'sel-' + index" class="dropdown-option">
+                            <p class="ticker">{{ value }}</p>
+                            <button @click="removeValue(index)" class="delete-button">
+                                <Icon name="close" />
+                            </button>
+                        </li>
+                        <li v-if="!modelValue.length" class="dropdown-option">
+                            <p class="loading">No stocks selected.</p>
+                        </li>
+                    </template>
+                </ul>
+            </div>
         </div>
     </div>
 </template>
@@ -73,7 +86,9 @@ export default {
     methods: {
         toggleDropdown() {
             this.isOpen = !this.isOpen;
-            if (!this.isOpen) {
+            if (this.isOpen) {
+                this.$nextTick(() => this.$refs.searchInput?.focus());
+            } else {
                 this.inputValue = "";
                 this.searchResults = [];
             }
@@ -82,9 +97,6 @@ export default {
             this.isOpen = false;
             this.inputValue = "";
             this.searchResults = [];
-        },
-        openDropdown() {
-            this.isOpen = true;
         },
         debouncedSearch() {
             if (this.searchTimeout) clearTimeout(this.searchTimeout);
@@ -135,46 +147,88 @@ export default {
 
 <style scoped>
 .search-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
+    width: fit-content;
 }
 
 .dropdown-select {
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     background-color: var(--color-secondary-background);
-    width: 100%;
-    padding: 8px 12px;
-    border-radius: 10px;
+    width: 180px;
+    height: 40px;
+    padding: 0 10px 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-line);
     cursor: pointer;
-    border: 2px solid var(--color-border-line);
-    transition: border-color 200ms ease;
     user-select: none;
     font-size: 1rem;
     font-family: Satoshi-Regular;
 }
 
+/* While open the panel replaces the trigger visually; hide its chrome so
+   nothing peeks out around the panel's rounded corners */
+.dropdown-select.open {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.trigger-label {
+    flex: 1;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .arrow-logo {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    right: 8px;
-    width: 26px;
-    height: 26px;
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
     color: var(--color-secondary-text);
 }
 
-.rotate {
-    transform: translateY(-50%) rotate(180deg);
+/* Panel overlays the trigger; top -1px aligns the panel's outer top edge
+   with the trigger's, so nothing shifts upward on open. left/width mirror
+   the dropdown's outer-box alignment so the panel equals the trigger's width. */
+.dropdown-options {
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: calc(100% + 2px);
+    padding: 0 4px 4px;
+    background-color: var(--color-secondary-background);
+    border: 1px solid var(--color-border-line);
+    border-radius: 12px;
+    cursor: default;
+    user-select: none;
+    z-index: 5;
+}
+
+.search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 6px 0 4px;
+    margin-bottom: 4px;
+    color: var(--color-secondary-text);
+}
+
+.search-row .arrow-logo {
+    transform: rotate(180deg);
 }
 
 .form-input {
-    width: 90%;
+    flex: 1;
+    min-width: 0;
     height: 100%;
     background-color: transparent;
     border: none;
-    font-family: Satoshi-Medium;
+    outline: none;
+    font-family: Satoshi-Regular;
+    font-size: 1rem;
     color: var(--color-secondary-text);
 }
 
@@ -182,24 +236,92 @@ export default {
     color: var(--color-tertiary-text);
 }
 
-.form-input:focus {
-    outline: none;
+.options-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 210px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.dropdown-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 36px;
+    padding: 4px 4px 4px 8px;
+    border-radius: 8px;
+    color: var(--color-secondary-text);
+}
+
+.dropdown-option:hover {
+    background-color: color-mix(in srgb, var(--color-tertiary-text), transparent 80%);
+}
+
+.search-result {
+    cursor: pointer;
+}
+
+.result-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.symbol {
+    margin: 0;
+    font-family: Satoshi-Bold;
+    font-size: 0.9rem;
+    color: var(--color-primary-text);
+}
+
+.shortname {
+    margin: 1px 0 0 0;
+    font-size: 0.75rem;
+    color: var(--color-tertiary-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.exchange {
+    flex-shrink: 0;
+    margin-right: 4px;
+    font-size: 0.75rem;
+    color: var(--color-tertiary-text);
+}
+
+.check-logo {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+    margin-right: 4px;
+    color: var(--color-primary-text);
+}
+
+.ticker {
+    flex: 1;
+    margin: 0;
+    font-size: 1rem;
 }
 
 .delete-button {
-    background-color: transparent;
-    border: none;
     width: 28px;
     height: 28px;
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
     border-radius: 50%;
+    background-color: transparent;
     color: var(--color-tertiary-text);
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     cursor: pointer;
-    transition:
-        background-color 200ms ease,
-        color 200ms ease;
 }
 
 .delete-button svg {
@@ -208,93 +330,13 @@ export default {
 }
 
 .delete-button:hover {
-    background-color: var(--color-tertiary-background);
     color: var(--color-primary-text);
-}
-
-.dropdown-options {
-    position: absolute;
-    top: 100%;
-    left: -2px;
-    width: calc(100% + 4px);
-    list-style: none;
-    padding: 5px;
-    margin-top: 5px;
-    max-height: 220px;
-    overflow-y: auto;
-    background-color: var(--color-secondary-background);
-    border-radius: 10px;
-    border: 2px solid var(--color-border-line);
-    z-index: 50;
-}
-
-.dropdown-option {
-    padding: 8px 10px;
-    border-radius: 6px;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    color: var(--color-primary-text);
-}
-
-.search-result {
-    cursor: pointer;
-    transition: background-color 200ms ease;
-    position: relative;
-}
-
-.search-result:hover {
-    background-color: var(--color-tertiary-background);
-}
-
-.search-result:hover .exchange {
-    opacity: 1;
-}
-
-.result-info {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    width: 100%;
-}
-
-.symbol {
-    font-family: Satoshi-Bold;
-    font-size: 0.95rem;
-    margin: 0;
-}
-
-.shortname {
-    font-size: 0.8rem;
-    color: var(--color-secondary-text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin: 2px 0 0 0;
-    width: 100%;
-}
-
-.exchange {
-    position: absolute;
-    right: 8px;
-    bottom: 6px;
-    font-size: 0.7rem;
-    color: var(--color-tertiary-text);
-    background-color: var(--color-primary-background);
-    padding: 1px 4px;
-    border-radius: 4px;
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity 200ms ease;
-    pointer-events: none;
 }
 
 .loading {
-    color: var(--color-tertiary-text);
-    font-size: 0.9rem;
-    font-style: italic;
     margin: 0;
     padding: 4px 0;
+    font-size: 0.9rem;
+    color: var(--color-tertiary-text);
 }
 </style>

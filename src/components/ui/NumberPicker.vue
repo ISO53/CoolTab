@@ -1,8 +1,12 @@
 <template>
     <div class="number-picker">
-        <button class="btn" @click="updateNumber('-')" :class="{disabled: modelValue === min}">-</button>
+        <button class="btn" :class="{disabled: modelValue === min}" @click="updateNumber('-')">
+            <Icon name="minus" />
+        </button>
         <h1>{{ modelValue }}</h1>
-        <button class="btn" @click="updateNumber('+')" :class="{disabled: modelValue === max}">+</button>
+        <button class="btn" :class="{disabled: modelValue === max}" @click="updateNumber('+')">
+            <Icon name="plus" />
+        </button>
     </div>
 </template>
 
@@ -30,11 +34,6 @@ export default {
             type: Function,
         },
     },
-    data() {
-        return {
-            number: Math.floor((this.min + this.max) / 2),
-        };
-    },
     methods: {
         updateNumber(val) {
             let number = 0;
@@ -44,7 +43,7 @@ export default {
                 number = this.modelValue - this.step >= this.min ? this.modelValue - this.step : this.modelValue;
             }
             this.$emit("update:modelValue", number);
-            this.onSelect(number);
+            if (this.onSelect) this.onSelect(number);
         },
     },
 };
@@ -53,46 +52,58 @@ export default {
 <style scoped>
 .number-picker {
     display: flex;
-    flex-direction: row;
-    width: 100%;
     align-items: center;
-    justify-content: space-between;
-    font-size: 0.7rem;
-    font-family: Satoshi-Regular;
     background-color: var(--color-secondary-background);
     color: var(--color-secondary-text);
-    padding: 8px 5px 8px 5px;
-    border-radius: 10px;
-    border: 2px solid var(--color-border-line);
+    width: 130px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-line);
+    overflow: hidden;
     user-select: none;
-    max-height: 43px;
-    font-size: 0.45rem;
+    font-family: Satoshi-Regular;
 }
 
+/* Square end caps; the number's side borders draw the two dividers */
 .btn {
-    width: 30px;
-    height: 30px;
-    font-size: 30px;
+    height: 100%;
+    aspect-ratio: 1;
+    flex-shrink: 0;
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: 0;
     background-color: transparent;
     border: none;
     outline: none;
-    color: var(--color-tertiary-text);
+    color: var(--color-secondary-text);
     cursor: pointer;
-    border-radius: 5px;
-    transition: background-color 200ms ease, color 200ms ease;
+}
+
+.btn svg {
+    width: 1rem;
+    height: 1rem;
 }
 
 .btn:hover {
-    background-color: color-mix(in srgb, var(--color-tertiary-text), transparent 80%);;
-    color: var(--color-secondary-text);
+    background-color: color-mix(in srgb, var(--color-tertiary-text), transparent 80%);
 }
 
 .disabled {
     opacity: 0.5;
-    cursor: none;
     pointer-events: none;
+}
+
+.number-picker h1 {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: normal;
+    border-left: 1px solid var(--color-border-line);
+    border-right: 1px solid var(--color-border-line);
 }
 </style>

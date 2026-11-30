@@ -33,7 +33,7 @@ export default {
     inset: 0;
     overflow-y: auto;
     box-sizing: border-box;
-    padding: 20px 18px;
+    padding: 20px;
 }
 
 .tab-switch-enter-active,
@@ -45,5 +45,14 @@ export default {
 .tab-switch-leave-to {
     opacity: 0;
     transform: translateY(8px);
+}
+</style>
+
+<style>
+.page-title {
+	font-family: Satoshi-Bold;
+    font-size: 1.2rem;
+    color: var(--color-primary-text);
+    margin: 0;
 }
 </style>

@@ -100,19 +100,12 @@ export default {
     margin: 0;
 }
 
-.page-title {
-    font-family: Satoshi-Bold;
-    font-size: 1.8rem;
-    color: var(--color-primary-text);
-    margin: 0;
-}
-
 .info-section {
     display: flex;
     flex-direction: column;
     background-color: var(--color-secondary-background);
     border-radius: 12px;
-    border: 1.5px solid var(--color-border-line);
+    border: 1px solid var(--color-border-line);
     overflow: hidden;
 }
 
@@ -128,12 +121,12 @@ export default {
 }
 
 .label {
-    font-size: 0.85rem;
-    color: var(--color-tertiary-text);
+    font-size: 1rem;
+    color: var(--color-secondary-text);
 }
 
 .value {
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-family: Satoshi-Bold;
     color: var(--color-primary-text);
 }

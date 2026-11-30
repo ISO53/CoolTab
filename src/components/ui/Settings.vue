@@ -2,211 +2,27 @@
 	<div class="settings">
 		<h2 class="page-title">Settings</h2>
 
-		<div>
-			<h2>Background Image</h2>
-			<FileChooser />
-		</div>
+		<section v-for="(group, groupIndex) in groups" :key="groupIndex" class="settings-group">
+			<div v-for="row in group" :key="row.title" class="setting-row">
+				<div class="setting-info">
+					<h3>
+						{{ row.title }}
+						<button v-if="row.type === 'stocks'" class="help-btn" @click="showStockGuide = true" title="Show Search Guide">
+							<Icon name="help-outline" />
+						</button>
+					</h3>
+					<p v-if="row.description">{{ row.description }}</p>
+				</div>
 
-		<div>
-			<h2>Daily Wallpapers</h2>
-			<SelectButton
-				v-model="settingsStore.dailyWallpapers"
-				:options="['Enabled', 'Disabled']"
-				:onSelect="setDailyWallpapers"
-			/>
-		</div>
-
-		<div>
-			<h2>Wallpaper Colors</h2>
-			<SelectButton
-				v-model="settingsStore.wallpaperColors"
-				:options="['Follow wallpaper', 'Keep my palette']"
-				:onSelect="setWallpaperColors"
-			/>
-		</div>
-
-		<div>
-			<h2>Image Size</h2>
-			<SelectButton
-				v-model="settingsStore.backgroundSize"
-				:options="['Auto', 'Cover', 'Contain']"
-				:onSelect="setBackgroundSize"
-			/>
-		</div>
-
-		<span class="divider"></span>
-
-		<div>
-			<h2>Widget Background</h2>
-			<SelectButton
-				v-model="settingsStore.widgetBackground"
-				:options="['Color', 'Transparent', 'Blur', 'Glass']"
-				:onSelect="setWidgetBackground"
-			/>
-		</div>
-
-		<span class="divider"></span>
-
-		<div>
-			<h2>Search Engine</h2>
-			<DropdownSelect
-				v-model="settingsStore.searchEngine"
-				:values="[
-					'Google',
-					'Bing',
-					'DuckDuckGo',
-					'Yahoo',
-					'Ecosia',
-					'Yandex',
-					'Startpage',
-					'Swisscows',
-				]"
-				:onSelect="setSearchEngine"
-			/>
-		</div>
-
-		<div>
-			<h2>Open Result In</h2>
-			<SelectButton
-				v-model="settingsStore.openSearchResultIn"
-				:options="['Current Tab', 'New Tab']"
-				:onSelect="setOpenSearchResultIn"
-			/>
-		</div>
-
-		<div>
-			<h2>Search Suggestions</h2>
-			<SelectButton
-				v-model="searchSuggestionsText"
-				:options="['Enabled', 'Disabled']"
-				:onSelect="setSearchSuggestions"
-			/>
-		</div>
-
-		<span class="divider"></span>
-
-		<div>
-			<h2>Analog Clock Style</h2>
-			<SelectButton
-				v-model="settingsStore.analogClockStyle"
-				:options="['Minimal', 'Classic']"
-				:onSelect="setAnalogClockStyle"
-			/>
-		</div>
-
-		<span class="divider"></span>
-
-		<div>
-			<div class="title-with-action">
-				<h2>Stocks</h2>
-				<button
-					class="help-btn"
-					@click="showStockGuide = true"
-					title="Show Search Guide"
-				>
-					<Icon name="help-outline" />
-				</button>
+				<div class="setting-control">
+					<FileChooser v-if="row.type === 'file'" />
+					<StockSearch v-else-if="row.type === 'stocks'" :model-value="settingsStore.stock.tickers" :on-select="(tickers) => row.set(settingsStore, tickers)" />
+					<Toggle v-else-if="row.type === 'toggle'" :model-value="row.get(settingsStore)" :on-select="(value) => row.set(settingsStore, value)" />
+					<DropdownSelect v-else-if="row.type === 'dropdown'" :model-value="row.get(settingsStore)" :values="row.values" :on-select="(value) => row.set(settingsStore, value)" />
+					<NumberPicker v-else-if="row.type === 'counter'" :model-value="row.get(settingsStore)" :min="row.min" :max="row.max" :step="row.step" :on-select="(value) => row.set(settingsStore, value)" />
+				</div>
 			</div>
-			<StockSearch
-				v-model="settingsStore.stock.tickers"
-				:onSelect="setTickers"
-			/>
-		</div>
-
-		<span class="divider"></span>
-
-		<div>
-			<h2>Quick Links Orientation</h2>
-			<SelectButton
-				v-model="settingsStore.quickLinks.orientation"
-				:options="['Vertical', 'Horizontal']"
-				:onSelect="setOrientation"
-			/>
-		</div>
-
-		<div>
-			<h2>Open Link In</h2>
-			<SelectButton
-				v-model="settingsStore.quickLinks.open_link_in"
-				:options="['Current Tab', 'New Tab']"
-				:onSelect="setOpenLinkIn"
-			/>
-		</div>
-
-		<span class="divider"></span>
-
-		<div>
-			<h2>Widget Area Columns</h2>
-			<NumberPicker
-				v-model="settingsStore.widgetAreaColumns"
-				:min="10"
-				:max="80"
-				:step="1"
-				:onSelect="setWidgetAreaColumns"
-			/>
-		</div>
-
-		<span class="divider"></span>
-
-		<div>
-			<h2>Max Todo Tasks</h2>
-			<NumberPicker
-				v-model="settingsStore.todoMaxTasks"
-				:min="5"
-				:max="100"
-				:step="1"
-				:onSelect="setTodoMaxTasks"
-			/>
-		</div>
-
-		<span class="divider"></span>
-
-		<div>
-			<h2>Hourly Weather Rotation</h2>
-			<SelectButton
-				v-model="settingsStore.hourlyWeatherRotation"
-				:options="['Enabled', 'Disabled']"
-				:onSelect="setHourlyWeatherRotation"
-			/>
-		</div>
-
-		<span class="divider"></span>
-
-		<div>
-			<h2>Time Format</h2>
-			<SelectButton
-				v-model="settingsStore.timeFormat"
-				:options="['24h', '12h']"
-				:onSelect="setTimeFormat"
-			/>
-		</div>
-
-		<div>
-			<h2>Temperature Unit</h2>
-			<SelectButton
-				v-model="settingsStore.temperatureUnit"
-				:options="['Celsius', 'Fahrenheit']"
-				:onSelect="setTemperatureUnit"
-			/>
-		</div>
-
-		<div>
-			<h2>Rain Unit</h2>
-			<SelectButton
-				v-model="settingsStore.rainUnit"
-				:options="['mm', 'inch']"
-				:onSelect="setRainUnit"
-			/>
-		</div>
-
-		<div>
-			<h2>Wind Unit</h2>
-			<SelectButton
-				v-model="settingsStore.windUnit"
-				:options="['kmh', 'mph']"
-				:onSelect="setWindUnit"
-			/>
-		</div>
+		</section>
 	</div>
 
 	<StockGuidePopup :show="showStockGuide" @close="showStockGuide = false" />
@@ -214,180 +30,267 @@
 
 <script>
 import FileChooser from "./FileChooser.vue";
-import SelectButton from "./SelectButton.vue";
 import DropdownSelect from "./DropdownSelect.vue";
 import StockSearch from "./StockSearch.vue";
 import StockGuidePopup from "./StockGuidePopup.vue";
 import NumberPicker from "./NumberPicker.vue";
+import Toggle from "./Toggle.vue";
 import {useSettingsStore} from "@/settings";
 import {rotateDailyWallpaper} from "@/utils/dailyWallpaper";
+
+// The settings page as data: groups of rows rendered by the template above.
+// get/set decouple the row's control (booleans for toggles) from the store's
+// stored shape; set may carry side effects (e.g. wallpaper re-rotation).
+const SETTINGS_GROUPS = [
+	[
+		{
+			title: "Background Image",
+			description: "Set a custom image as the new tab background.",
+			type: "file",
+		},
+		{
+			title: "Daily Wallpapers",
+			description: "Pick a new curated wallpaper from Unsplash every day. Uploading an image turns this off.",
+			type: "toggle",
+			get: (s) => s.dailyWallpapers,
+			set: (s, value) => {
+				s.setDailyWallpapers(value);
+				// Enabling picks today's wallpaper right away instead of waiting
+				// for the next tab.
+				if (value) rotateDailyWallpaper({force: true});
+			},
+		},
+		{
+			title: "Wallpaper Colors",
+			description: "Follow the wallpaper's palette or keep your own colors.",
+			type: "dropdown",
+			values: ["Follow wallpaper", "Keep my palette"],
+			get: (s) => s.wallpaperColors,
+			set: (s, value) => {
+				s.setWallpaperColors(value);
+				// Switching modes changes which cell (if any) constrains the
+				// pick, so re-run the rotation for immediate feedback.
+				if (s.dailyWallpapers) rotateDailyWallpaper({force: true});
+			},
+		},
+		{
+			title: "Image Size",
+			description: "How the background image fills the screen.",
+			type: "dropdown",
+			values: ["Auto", "Cover", "Contain"],
+			get: (s) => s.backgroundSize,
+			set: (s, value) => s.setBackgroundSize(value),
+		},
+		{
+			title: "Widget Background",
+			description: "Surface behind the widgets.",
+			type: "dropdown",
+			values: [{label: "Opaque", value: "Color"}, {label: "Transparent"}, {label: "Blur"}, {label: "Glass"}],
+			get: (s) => s.widgetBackground,
+			set: (s, value) => s.setWidgetBackground(value),
+		},
+	],
+	[
+		{
+			title: "Search Engine",
+			description: "Engine used by the search bar.",
+			type: "dropdown",
+			values: ["Google", "Bing", "DuckDuckGo", "Yahoo", "Ecosia", "Yandex", "Startpage", "Swisscows"],
+			get: (s) => s.searchEngine,
+			set: (s, value) => s.setSearchEngine(value),
+		},
+		{
+			title: "Open Result In",
+			description: "Open search results and quick links in a new tab. Turn off to stay in the current tab.",
+			type: "toggle",
+			get: (s) => s.openSearchResultIn,
+			set: (s, value) => s.setOpenSearchResultIn(value),
+		},
+		{
+			title: "Search Suggestions",
+			description: "Show suggestions from your history and the search engine while typing.",
+			type: "toggle",
+			get: (s) => s.searchSuggestions,
+			set: (s, value) => s.setSearchSuggestions(value ? "Enabled" : "Disabled"),
+		},
+	],
+	[
+		{
+			title: "Analog Clock Style",
+			description: "Minimal shows hands only; Classic adds numerals and ticks.",
+			type: "dropdown",
+			values: ["Minimal", "Classic"],
+			get: (s) => s.analogClockStyle,
+			set: (s, value) => s.setAnalogClockStyle(value),
+		},
+		{
+			title: "Stocks",
+			description: "Pick the tickers shown by the stock widget.",
+			type: "stocks",
+			set: (s, tickers) => s.setStock({...s.stock, tickers}),
+		},
+		{
+			title: "Quick Links Orientation",
+			description: "Lay the quick links out vertically or horizontally.",
+			type: "dropdown",
+			values: ["Vertical", "Horizontal"],
+			get: (s) => s.quickLinks.orientation,
+			set: (s, value) => {
+				s.setQuickLinks({...s.quickLinks, orientation: value});
+				// The QuickLinks widget flips its grid with the orientation,
+				// so its width and height swap too.
+				const widgets = s.widgets.map((w) => {
+					if (w.name !== "QuickLinks") return w;
+					return {...w, resize: value.toLowerCase(), width: w.height, height: w.width};
+				});
+				s.setWidgets(widgets);
+			},
+		},
+		{
+			title: "Widget Area Columns",
+			description: "Width of the widget grid; widgets snap to these columns.",
+			type: "counter",
+			min: 10,
+			max: 80,
+			step: 1,
+			get: (s) => s.widgetAreaColumns,
+			set: (s, value) => s.setWidgetAreaColumns(value),
+		},
+		{
+			title: "Max Todo Tasks",
+			description: "Maximum number of tasks shown in the todo list.",
+			type: "counter",
+			min: 5,
+			max: 100,
+			step: 1,
+			get: (s) => s.todoMaxTasks,
+			set: (s, value) => s.setTodoMaxTasks(value),
+		},
+	],
+	[
+		{
+			title: "Time Format",
+			description: "Use 12-hour or 24-hour time.",
+			type: "dropdown",
+			values: ["24h", "12h"],
+			get: (s) => s.timeFormat,
+			set: (s, value) => s.setTimeFormat(value),
+		},
+		{
+			title: "Temperature Unit",
+			description: "Unit for temperatures in the weather widgets.",
+			type: "dropdown",
+			values: ["Celsius", "Fahrenheit"],
+			get: (s) => s.temperatureUnit,
+			set: (s, value) => s.setTemperatureUnit(value),
+		},
+		{
+			title: "Rain Unit",
+			description: "Unit for precipitation amounts.",
+			type: "dropdown",
+			values: ["mm", "inch"],
+			get: (s) => s.rainUnit,
+			set: (s, value) => s.setRainUnit(value),
+		},
+		{
+			title: "Wind Unit",
+			description: "Unit for wind speed.",
+			type: "dropdown",
+			values: ["kmh", "mph"],
+			get: (s) => s.windUnit,
+			set: (s, value) => s.setWindUnit(value),
+		},
+	],
+];
 
 export default {
 	name: "Settings",
 	components: {
 		FileChooser,
-		SelectButton,
 		DropdownSelect,
 		StockSearch,
 		StockGuidePopup,
 		NumberPicker,
+		Toggle,
 	},
 	data() {
 		return {
 			settingsStore: useSettingsStore(),
+			groups: SETTINGS_GROUPS,
 			showStockGuide: false,
 		};
-	},
-	computed: {
-		searchSuggestionsText() {
-			return this.settingsStore.searchSuggestions ? "Enabled" : "Disabled";
-		},
-    },
-	methods: {
-		setSearchSuggestions(choice) {
-			this.settingsStore.setSearchSuggestions(choice);
-		},
-        setBackgroundSize(option) {
-            this.settingsStore.setBackgroundSize(option);
-        },
-        setDailyWallpapers(choice) {
-            this.settingsStore.setDailyWallpapers(choice);
-            // Enabling picks today's wallpaper right away instead of waiting
-            // for the next tab; disabling falls back to the custom image.
-            if (choice === "Enabled") {
-                rotateDailyWallpaper({force: true});
-            }
-        },
-        setWallpaperColors(choice) {
-            this.settingsStore.setWallpaperColors(choice);
-            // Switching modes changes which cell (if any) constrains the
-            // pick, so re-run the rotation for immediate feedback.
-            if (this.settingsStore.dailyWallpapers === "Enabled") {
-                rotateDailyWallpaper({force: true});
-            }
-        },
-        setWidgetBackground(background) {
-            this.settingsStore.setWidgetBackground(background);
-        },
-        setSearchEngine(engine) {
-            this.settingsStore.setSearchEngine(engine);
-        },
-        setOpenSearchResultIn(choice) {
-            this.settingsStore.setOpenSearchResultIn(choice);
-        },
-        setAnalogClockStyle(style) {
-            this.settingsStore.setAnalogClockStyle(style);
-        },
-        setTickers(tickers) {
-            const stockInfo = this.settingsStore.stock;
-            stockInfo.tickers = tickers;
-            this.settingsStore.setStock(stockInfo);
-        },
-        setOrientation(orientation) {
-            const quickLinksInfo = this.settingsStore.quickLinks;
-            quickLinksInfo.orientation = orientation;
-            this.settingsStore.setQuickLinks(quickLinksInfo);
-
-            const widgets = this.settingsStore.widgets;
-            widgets
-                .filter((w) => w.name === "QuickLinks")
-                .forEach((w) => {
-                    w.resize = orientation.toLowerCase();
-                    let temp = w.width;
-                    w.width = w.height;
-                    w.height = temp;
-                });
-            this.settingsStore.setWidgets(widgets);
-        },
-        setOpenLinkIn(openLinkIn) {
-            const quickLinksInfo = this.settingsStore.quickLinks;
-            quickLinksInfo.open_link_in = openLinkIn;
-            this.settingsStore.setQuickLinks(quickLinksInfo);
-        },
-        setWidgetAreaColumns(columns) {
-            this.settingsStore.setWidgetAreaColumns(columns);
-        },
-        setTodoMaxTasks(max) {
-            this.settingsStore.setTodoMaxTasks(max);
-        },
-        setHourlyWeatherRotation(rotation) {
-            this.settingsStore.setHourlyWeatherRotation(rotation);
-        },
-        setTimeFormat(format) {
-            this.settingsStore.setTimeFormat(format);
-		},
-        setTemperatureUnit(unit) {
-            this.settingsStore.setTemperatureUnit(unit);
-        },
-        setRainUnit(unit) {
-            this.settingsStore.setRainUnit(unit);
-        },
-        setWindUnit(unit) {
-            this.settingsStore.setWindUnit(unit);
-        },
 	},
 };
 </script>
 
-<style>
+<style scoped>
 .settings {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 
-.settings > div {
-    display: grid;
-    grid-template-columns: 40% 60%;
-    align-items: center;
-    min-height: 50px;
-    height: auto;
+.settings-group {
+	display: flex;
+	flex-direction: column;
+	background-color: var(--color-secondary-background);
+	border: 1px solid var(--color-border-line);
+	border-radius: 12px;
+	padding: 0 16px;
 }
 
-.settings > div h2 {
-    text-wrap: nowrap;
-    font-size: 1rem;
-    font-weight: bold;
-    margin: 0;
+.setting-row {
+	display: grid;
+	grid-template-columns: 1fr 180px;
+	gap: 16px;
+	align-items: center;
+	padding: 12px 0;
 }
 
-.page-title {
-    font-family: Satoshi-Bold;
-    font-size: 1.2rem;
-    color: var(--color-primary-text);
-    margin: 0 0 16px 0;
-    flex-shrink: 0;
+.setting-row + .setting-row {
+	/* Bleed past the group's 16px side padding so the divider is full width */
+	margin: 0 -16px;
+	padding: 12px 16px;
+	border-top: 1px solid var(--color-border-line);
 }
 
-.divider {
-    width: 100%;
-    height: 1px;
-    background: color-mix(in srgb, var(--color-border-line), transparent 20%);
-    margin: 10px 0;
+.setting-info h3 {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	font-size: 1rem;
+	font-weight: bold;
+	color: var(--color-primary-text);
 }
 
-.title-with-action {
-    display: flex;
-    align-items: center;
+.setting-info p {
+	margin: 2px 0 0 0;
+	font-size: 0.9rem;
+	color: var(--color-tertiary-text);
+}
+
+.setting-control {
+	display: flex;
+	justify-content: flex-end;
 }
 
 .help-btn {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    display: flex;
-    align-items: bottom;
-    justify-content: left;
-    color: var(--color-tertiary-text);
-    transition: color 200ms ease;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	color: var(--color-tertiary-text);
+	transition: color 200ms ease;
 }
 
 .help-btn:hover {
-    color: var(--color-secondary-text);
+	color: var(--color-secondary-text);
 }
 
 .help-btn svg {
-    width: 1.2rem;
-    height: 1.2rem;
+	width: 1.2rem;
+	height: 1.2rem;
 }
 </style>

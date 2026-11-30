@@ -195,23 +195,9 @@ export default {
             return `${this.activePath} L 100 100 L 0 100 Z`;
         }
     },
-    watch: {
-        "settingsStore.hourlyWeatherRotation": {
-            handler(val) {
-                if (val === "Enabled") {
-                    this.startRotation();
-                } else {
-                    this.stopRotation();
-                }
-            },
-            immediate: false,
-        },
-    },
     mounted() {
         this.getHourlyWeatherInfo();
-        if (this.settingsStore.hourlyWeatherRotation === "Enabled") {
-            this.startRotation();
-        }
+        this.startRotation();
     },
     beforeUnmount() {
         this.stopRotation();

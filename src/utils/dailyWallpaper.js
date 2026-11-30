@@ -57,7 +57,8 @@ function applyWallpaper(settingsStore, wallpaper, theme) {
  */
 export async function rotateDailyWallpaper({ force = false } = {}) {
     const settingsStore = useSettingsStore();
-    if (settingsStore.dailyWallpapers !== "Enabled") return;
+
+    if (!settingsStore.dailyWallpapers) return;
 
     const today = localDate();
     if (!force && settingsStore.dailyWallpaper?.date === today) return;
@@ -70,10 +71,10 @@ export async function rotateDailyWallpaper({ force = false } = {}) {
 }
 
 async function rotate(settingsStore, today, force) {
-    if (settingsStore.dailyWallpapers !== "Enabled") return;
+    if (!settingsStore.dailyWallpapers) return;
 
     // Another tab may have already rotated while we waited on the lock.
-    const stored = JSON.parse(localStorage.getItem("daily-wallpaper"));;
+    const stored = JSON.parse(localStorage.getItem("daily-wallpaper"));
     if (!force && stored?.date === today) {
         const theme = settingsStore.colorPalette?.theme === "Light" ? "Light" : "Dark";
         applyWallpaper(settingsStore, stored, theme);
@@ -81,7 +82,7 @@ async function rotate(settingsStore, today, force) {
     }
 
     const cell = getCurrentCell(settingsStore);
-    const cached = JSON.parse(localStorage.getItem(CACHE_KEY));;
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
     const cache = cached?.date === today && cached.picks ? cached : { date: today, picks: {} };
 
     // Keep one wallpaper per (theme, palette) cell for the entire day.

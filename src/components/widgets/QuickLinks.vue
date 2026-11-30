@@ -8,7 +8,7 @@
             v-for="site in visibleSites"
             :key="site.url"
             :href="site.url"
-            :target="settingsStore.quickLinks.open_link_in === 'New Tab' ? '_blank' : '_self'"
+            :target="settingsStore.openSearchResultIn ? '_blank' : '_self'"
             rel="noopener noreferrer"
             :title="site.title"
         >

@@ -399,7 +399,7 @@ export default {
 		},
 		navigate(url) {
 			this.$emit("close");
-			if (this.settingsStore.openSearchResultIn === "New Tab") {
+			if (this.settingsStore.openSearchResultIn) {
 				window.open(url, "_blank");
 			} else {
 				window.location.href = url; // Current Tab
