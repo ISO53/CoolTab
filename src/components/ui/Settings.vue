@@ -139,6 +139,9 @@ const SETTINGS_GROUPS = [
 				],
 				get: (s) => s.quickLinks.orientation,
 				set: (s, value) => {
+					// Re-selecting the current orientation must not flip the
+					// dimensions: the swap is only valid on an actual change.
+					if (value === s.quickLinks.orientation) return;
 					s.setQuickLinks({...s.quickLinks, orientation: value});
 					// The QuickLinks widget flips its grid with the orientation,
 					// so its width and height swap too.
