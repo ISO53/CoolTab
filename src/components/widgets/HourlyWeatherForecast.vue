@@ -288,7 +288,7 @@ export default {
 }
 
 .ctrl-btn {
-    padding: 2.5cqh 5cqh;
+    padding: 2.5cqh 4.5cqh 2.5cqh 3cqh;
     border-radius: 10cqh;
     border: 1px solid transparent;
     background: none;
