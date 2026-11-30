@@ -19,7 +19,7 @@ export default {
     computed: {
         visible() {
             return (
-                this.settingsStore.dailyWallpapers === "Enabled" &&
+                this.settingsStore.dailyWallpapers &&
                 !!this.settingsStore.dailyWallpaper?.credit
             );
         },

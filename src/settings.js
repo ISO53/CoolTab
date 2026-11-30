@@ -10,7 +10,7 @@ export const useSettingsStore = defineStore("settings", {
         backgroundImageFileName: localStorage.getItem("background-image-file-name") || null,
         backgroundSize: localStorage.getItem("background-size") || "Cover",
         searchEngine: localStorage.getItem("search-engine") || "Google",
-        openSearchResultIn: localStorage.getItem("open-search-result-in") || "New Tab",
+        openSearchResultIn: getBooleanSetting("open-search-result-in", true),
         searchSuggestions: localStorage.getItem("search-suggestions") !== "Disabled",
         searchHistory: getSearchHistory(),
         currentWeatherInfo: getCurrentWeatherInfo(),
@@ -33,7 +33,7 @@ export const useSettingsStore = defineStore("settings", {
         todoMaxTasks: parseInt(localStorage.getItem("todo-max-tasks")) || 25,
         analogClockStyle: localStorage.getItem("analog-clock-style") || "Minimal",
         largeStockRange: localStorage.getItem("large-stock-range") || "1D",
-        dailyWallpapers: localStorage.getItem("daily-wallpapers") || "Disabled",
+        dailyWallpapers: getBooleanSetting("daily-wallpapers", false),
         wallpaperColors: localStorage.getItem("wallpaper-colors") || "Follow wallpaper",
         dailyWallpaper: getDailyWallpaper(),
 		location: getLocation(),
@@ -99,9 +99,9 @@ export const useSettingsStore = defineStore("settings", {
             this.searchEngine = engine;
             storeInLocalStorage("search-engine", engine);
         },
-        setOpenSearchResultIn(choice) {
-            this.openSearchResultIn = choice;
-            storeInLocalStorage("open-search-result-in", choice);
+        setOpenSearchResultIn(value) {
+            this.openSearchResultIn = value;
+            storeInLocalStorage("open-search-result-in", value);
         },
         setSearchSuggestions(choice) {
             this.searchSuggestions = choice === "Enabled";
@@ -439,9 +439,9 @@ export const useSettingsStore = defineStore("settings", {
             this.largeStockRange = range;
             storeInLocalStorage("large-stock-range", range);
         },
-        setDailyWallpapers(choice) {
-            this.dailyWallpapers = choice;
-            storeInLocalStorage("daily-wallpapers", choice);
+        setDailyWallpapers(value) {
+            this.dailyWallpapers = value;
+            storeInLocalStorage("daily-wallpapers", value);
         },
         setWallpaperColors(choice) {
             this.wallpaperColors = choice;
@@ -541,6 +541,19 @@ function storeInLocalStorage(key, value) {
     } else {
         localStorage.setItem(key, value);
     }
+}
+
+/**
+ * Reads a boolean setting, accepting both the stored booleans ("true"/"false")
+ * and the legacy string values ("Enabled"/"Disabled") written by older versions
+ * @param {String} key key for local storage
+ * @param {Boolean} def default when the key is unset
+ * @returns {Boolean}
+ */
+function getBooleanSetting(key, def) {
+    const value = localStorage.getItem(key);
+    if (value === null) return def;
+    return value === "true" || value === "Enabled";
 }
 
 /**

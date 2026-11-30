@@ -54,7 +54,7 @@ export default {
 			this.settingsStore.setTheme(theme);
 		},
 		setColors(colors) {
-			const dailyActive = this.settingsStore.dailyWallpapers === "Enabled";
+			const dailyActive = this.settingsStore.dailyWallpapers;
 			const prevTheme = this.settingsStore.colorPalette?.theme;
 			const prevFamily = this.settingsStore.colors?.name;
 

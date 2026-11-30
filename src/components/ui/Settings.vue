@@ -52,9 +52,9 @@ const SETTINGS_GROUPS = [
 			title: "Daily Wallpapers",
 			description: "Pick a new curated wallpaper from Unsplash every day. Uploading an image turns this off.",
 			type: "toggle",
-			get: (s) => s.dailyWallpapers === "Enabled",
+			get: (s) => s.dailyWallpapers,
 			set: (s, value) => {
-				s.setDailyWallpapers(value ? "Enabled" : "Disabled");
+				s.setDailyWallpapers(value);
 				// Enabling picks today's wallpaper right away instead of waiting
 				// for the next tab.
 				if (value) rotateDailyWallpaper({force: true});
@@ -70,7 +70,7 @@ const SETTINGS_GROUPS = [
 				s.setWallpaperColors(value);
 				// Switching modes changes which cell (if any) constrains the
 				// pick, so re-run the rotation for immediate feedback.
-				if (s.dailyWallpapers === "Enabled") rotateDailyWallpaper({force: true});
+				if (s.dailyWallpapers) rotateDailyWallpaper({force: true});
 			},
 		},
 		{
@@ -103,8 +103,8 @@ const SETTINGS_GROUPS = [
 			title: "Open Result In",
 			description: "Open search results and quick links in a new tab. Turn off to stay in the current tab.",
 			type: "toggle",
-			get: (s) => s.openSearchResultIn === "New Tab",
-			set: (s, value) => s.setOpenSearchResultIn(value ? "New Tab" : "Current Tab"),
+			get: (s) => s.openSearchResultIn,
+			set: (s, value) => s.setOpenSearchResultIn(value),
 		},
 		{
 			title: "Search Suggestions",
