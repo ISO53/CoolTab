@@ -33,7 +33,7 @@ export default {
     inset: 0;
     overflow-y: auto;
     box-sizing: border-box;
-    padding: 20px 18px;
+    padding: 20px;
 }
 
 .tab-switch-enter-active,
