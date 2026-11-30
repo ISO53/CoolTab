@@ -8,13 +8,13 @@
 
 		<ul v-if="isOpen" class="dropdown-options" :style="{ top: optionsTop }">
 			<li v-for="(option, index) in values" :key="index"
-				:class="['dropdown-option', { selected: optionLabel(option) === modelValue }]" @click.stop="
+				:class="['dropdown-option', { selected: optionValue(option) === modelValue }]" @click.stop="
 					selectValue(option);
 				closeDropdown();
 				">
 				<Icon v-if="optionIcon(option)" :name="optionIcon(option)" />
 				<span class="option-label">{{ optionLabel(option) }}</span>
-				<Icon v-if="optionLabel(option) === modelValue" name="check" class="check-logo" />
+				<Icon v-if="optionValue(option) === modelValue" name="check" class="check-logo" />
 			</li>
 		</ul>
 	</div>
@@ -49,25 +49,31 @@ export default {
 	},
 	computed: {
 		selectedLabel() {
+			const option = this.values.find((option) => this.optionValue(option) === this.modelValue);
+			if (option) return this.optionLabel(option);
 			return this.modelValue || "Select an Option";
 		},
 		selectedIcon() {
-			const option = this.values.find((option) => this.optionLabel(option) === this.modelValue);
+			const option = this.values.find((option) => this.optionValue(option) === this.modelValue);
 			return option ? this.optionIcon(option) : null;
 		},
 		// Opens the panel shifted so the selected option sits centered on the trigger
 		optionsTop() {
 			const index = Math.max(
-				this.values.findIndex((option) => this.optionLabel(option) === this.modelValue),
+				this.values.findIndex((option) => this.optionValue(option) === this.modelValue),
 				0,
 			);
 			return `${TRIGGER_HEIGHT / 2 - TRIGGER_BORDER - PANEL_CHROME - OPTION_HEIGHT / 2 - index * OPTION_HEIGHT}px`;
 		},
 	},
 	methods: {
-		// Options may be plain strings or {label, icon} objects
+		// Options may be plain strings or {label, icon, value} objects; value
+		// decouples the stored identity from the displayed label
 		optionLabel(option) {
 			return typeof option === "object" ? option.label : option;
+		},
+		optionValue(option) {
+			return typeof option === "object" && option.value !== undefined ? option.value : this.optionLabel(option);
 		},
 		optionIcon(option) {
 			return typeof option === "object" ? option.icon : null;
@@ -79,8 +85,8 @@ export default {
 			this.isOpen = false;
 		},
 		selectValue(option) {
-			this.$emit("update:modelValue", this.optionLabel(option));
-			if (this.onSelect) this.onSelect(this.optionLabel(option));
+			this.$emit("update:modelValue", this.optionValue(option));
+			if (this.onSelect) this.onSelect(this.optionValue(option));
 		},
 	},
 };
@@ -94,7 +100,7 @@ export default {
 	gap: 8px;
 	background-color: var(--color-secondary-background);
 	color: var(--color-secondary-text);
-	width: 160px;
+	width: 180px;
 	height: 40px;
 	padding: 0 10px 0 12px;
 	border-radius: 12px;

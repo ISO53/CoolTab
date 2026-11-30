@@ -4,14 +4,16 @@
 
 		<div class="setting">
 			<h2>Theme</h2>
-			<SelectButton
-				v-model="theme"
-				:options="[
-					{ label: 'Light', icon: 'light-mode' },
-					{ label: 'Dark', icon: 'dark-mode' },
-				]"
-				:onSelect="setTheme"
-			/>
+			<div class="theme-tabs">
+				<button :class="['theme-tab', { selected: theme === 'Light' }]" @click="setTheme('Light')">
+					<Icon name="light-mode" />
+					Light
+				</button>
+				<button :class="['theme-tab', { selected: theme === 'Dark' }]" @click="setTheme('Dark')">
+					<Icon name="dark-mode" />
+					Dark
+				</button>
+			</div>
 		</div>
 
 		<div class="palette-info">
@@ -35,7 +37,6 @@
 
 <script>
 import ColorPalette from "./ColorPalette.vue";
-import SelectButton from "./SelectButton.vue";
 import ThemePreview from "./ThemePreview.vue";
 import { useSettingsStore } from "@/settings";
 import { rotateDailyWallpaper } from "@/utils/dailyWallpaper";
@@ -44,7 +45,6 @@ export default {
 	name: "Theme",
 	components: {
 		ColorPalette,
-		SelectButton,
 		ThemePreview,
 	},
 	data() {
@@ -90,7 +90,7 @@ export default {
 };
 </script>
 
-<style>
+<style scoped>
 .setting {
 	display: grid;
 	grid-template-columns: 40% 60%;
@@ -125,5 +125,46 @@ export default {
 	font-size: 1rem;
 	margin: 0;
 	font-weight: normal;
+}
+
+.theme-tabs {
+	display: flex;
+	gap: 4px;
+	background-color: var(--color-secondary-background);
+	width: 180px;
+	height: 40px;
+	padding: 4px;
+	border-radius: 12px;
+	border: 1px solid var(--color-border-line);
+	user-select: none;
+}
+
+.theme-tab {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	background-color: transparent;
+	border: none;
+	border-radius: 8px;
+	cursor: pointer;
+	color: var(--color-secondary-text);
+	font-family: Satoshi-Regular;
+	font-size: 1rem;
+}
+
+.theme-tab svg {
+	width: 1.2rem;
+	height: 1.2rem;
+}
+
+.theme-tab:hover {
+	background-color: color-mix(in srgb, var(--color-tertiary-text), transparent 80%);
+}
+
+.theme-tab.selected {
+	background-color: color-mix(in srgb, var(--color-tertiary-background), transparent 50%);
+	color: var(--color-primary-text);
 }
 </style>

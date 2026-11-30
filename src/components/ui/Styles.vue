@@ -5,7 +5,7 @@
         </div>
 
         <!-- Filter -->
-        <SelectButton v-model="filter" :options="filterOptions" />
+        <DropdownSelect v-model="filter" :values="filterOptions" />
 
         <!-- Content -->
         <div class="styles-section">
@@ -41,7 +41,7 @@
 import {useSettingsStore} from "@/settings";
 import StyleCard from "./StyleCard.vue";
 import CommunityStyles from "./CommunityStyles.vue";
-import SelectButton from "./SelectButton.vue";
+import DropdownSelect from "./DropdownSelect.vue";
 import FloatingButton from "./FloatingButton.vue";
 
 export default {
@@ -49,7 +49,7 @@ export default {
     components: {
         StyleCard,
         CommunityStyles,
-        SelectButton,
+        DropdownSelect,
         FloatingButton,
     },
     data() {
@@ -128,13 +128,6 @@ export default {
     justify-content: space-between;
     gap: 12px;
     flex-shrink: 0;
-}
-
-.page-title {
-    font-family: Satoshi-Bold;
-    font-size: 1.2rem;
-    color: var(--color-primary-text);
-    margin: 0;
 }
 
 .floating-actions {

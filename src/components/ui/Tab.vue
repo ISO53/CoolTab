@@ -47,3 +47,12 @@ export default {
     transform: translateY(8px);
 }
 </style>
+
+<style>
+.page-title {
+	font-family: Satoshi-Bold;
+    font-size: 1.2rem;
+    color: var(--color-primary-text);
+    margin: 0;
+}
+</style>

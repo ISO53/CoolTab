@@ -31,7 +31,6 @@ export const useSettingsStore = defineStore("settings", {
         todoItems: getTodoItems(),
         todoMaxTasks: parseInt(localStorage.getItem("todo-max-tasks")) || 25,
         analogClockStyle: localStorage.getItem("analog-clock-style") || "Minimal",
-        hourlyWeatherRotation: localStorage.getItem("hourly-weather-rotation") || "Enabled",
         largeStockRange: localStorage.getItem("large-stock-range") || "1D",
         dailyWallpapers: localStorage.getItem("daily-wallpapers") || "Disabled",
         wallpaperColors: localStorage.getItem("wallpaper-colors") || "Follow wallpaper",
@@ -431,10 +430,6 @@ export const useSettingsStore = defineStore("settings", {
             this.analogClockStyle = style;
             storeInLocalStorage("analog-clock-style", style);
         },
-        setHourlyWeatherRotation(rotation) {
-            this.hourlyWeatherRotation = rotation;
-            storeInLocalStorage("hourly-weather-rotation", rotation);
-        },
         setLargeStockRange(range) {
             this.largeStockRange = range;
             storeInLocalStorage("large-stock-range", range);
@@ -486,7 +481,7 @@ export const useSettingsStore = defineStore("settings", {
 		        this.setBackgroundImageFileName(settings.backgroundImageFileName);
 		    if (settings.backgroundSize !== undefined) this.setBackgroundSize(settings.backgroundSize);
 		    // We no longer override searchEngine, openSearchResultIn, quickLinks, stock, todoMaxTasks,
-		    // hourlyWeatherRotation, todoItems, hourlyWeatherInfo, weeklyWeatherInfo and currentWeatherInfo from styles
+		    // todoItems, hourlyWeatherInfo, weeklyWeatherInfo and currentWeatherInfo from styles
 		    if (settings.widgetBackground !== undefined) this.setWidgetBackground(settings.widgetBackground);
 		    if (settings.colors !== undefined) this.setColors(settings.colors);
 		    if (settings.colorPalette !== undefined) this.setColorPalette(settings.colorPalette);
@@ -649,13 +644,12 @@ function getStock() {
 }
 
 /**
- * @returns {{orientation: String, open_link_in: String}}
+ * @returns {{orientation: String}}
  */
 function getQuickLinks() {
     const quickLinks = localStorage.getItem("quick-links");
     const def = {
         orientation: "Horizontal",
-        open_link_in: "New Tab",
     };
 
     if (quickLinks) {
@@ -663,6 +657,7 @@ function getQuickLinks() {
             const parsed = JSON.parse(quickLinks);
             delete parsed.images; // Cleanup legacy data
             delete parsed.links; // Links were replaced by topSites
+            delete parsed.open_link_in; // Merged into "open-search-result-in"
             return parsed;
         } catch {
             return def;

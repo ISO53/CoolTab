@@ -53,7 +53,7 @@ label {
     align-items: center;
     background-color: var(--color-secondary-background);
     color: var(--color-secondary-text);
-	width: 160px;
+	width: 180px;
 	height: 40px;
 	padding: 0 10px 0 12px;
 	border-radius: 12px;

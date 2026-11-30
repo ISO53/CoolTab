@@ -100,13 +100,6 @@ export default {
     margin: 0;
 }
 
-.page-title {
-    font-family: Satoshi-Bold;
-    font-size: 1.8rem;
-    color: var(--color-primary-text);
-    margin: 0;
-}
-
 .info-section {
     display: flex;
     flex-direction: column;
