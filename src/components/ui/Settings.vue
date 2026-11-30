@@ -133,7 +133,10 @@ const SETTINGS_GROUPS = [
 				title: "Quick Links Orientation",
 				description: "Lay the quick links out vertically or horizontally.",
 				type: "dropdown",
-				values: ["Vertical", "Horizontal"],
+				values: [
+					{label: "Vertical", value: "Vertical", icon: "square-axis-dashed-vertical"},
+					{label: "Horizontal", value: "Horizontal", icon: "square-axis-dashed-horizontal"},
+				],
 				get: (s) => s.quickLinks.orientation,
 				set: (s, value) => {
 					s.setQuickLinks({...s.quickLinks, orientation: value});
