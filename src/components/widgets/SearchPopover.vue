@@ -637,6 +637,7 @@ function escapeHtml(s) {
 .row-icon {
 	width: 18px;
 	height: 18px;
+	border-radius: 50%;
 	flex-shrink: 0;
 	color: var(--color-tertiary-text);
 }
