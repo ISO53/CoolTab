@@ -40,7 +40,7 @@
         </div>
 
         <!-- Floating action -->
-        <div class="floating-actions">
+        <div v-if="filter === 'My Styles'" class="floating-actions">
             <FloatingButton :icon="saving ? 'hourglass' : 'save'" label="Save style" :disabled="saving" @click="saveCurrentStyle" />
         </div>
     </div>

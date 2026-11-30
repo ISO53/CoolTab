@@ -16,7 +16,7 @@
         </div>
 
         <Teleport to="body">
-            <ul v-if="isOpen" ref="menu" class="dropdown-menu" :style="menuStyle">
+            <ul v-if="isOpen" ref="menu" :class="['dropdown-menu', {flipped}]" :style="menuStyle">
                 <li
                     v-for="item in items"
                     :key="item.id"
@@ -63,6 +63,7 @@ export default {
     data() {
         return {
             isOpen: false,
+            flipped: false,
             menuStyle: {},
         };
     },
@@ -75,6 +76,15 @@ export default {
                 this.close();
                 return;
             }
+            // Width and left edge are known synchronously from the trigger;
+            // applying them before the first paint avoids the menu flashing
+            // at its natural width. position() only refines the vertical spot
+            // (flip decision needs the rendered menu's height).
+            const rect = this.$refs.root?.querySelector(".split-button")?.getBoundingClientRect();
+            this.menuStyle = rect
+                ? {top: `${rect.bottom + 2}px`, left: `${rect.left}px`, width: `${rect.width}px`}
+                : {};
+            this.flipped = false;
             this.isOpen = true;
             await nextTick();
             this.position();
@@ -95,21 +105,25 @@ export default {
             if (!trigger || !menu) return;
 
             const rect = trigger.getBoundingClientRect();
-            const menuWidth = menu.offsetWidth;
             const menuHeight = menu.offsetHeight;
 
-            // Right-align with the trigger, flipping above when there is no room below
-            let top = rect.bottom + 6;
+            // Same width as the trigger, right-aligned with it, flipping above
+            // when there is no room below
+            let top = rect.bottom + 2;
             if (top + menuHeight > window.innerHeight - 8) {
-                top = rect.top - menuHeight - 6;
+                top = rect.top - menuHeight - 2;
+                this.flipped = true;
+            } else {
+                this.flipped = false;
             }
-            let left = rect.right - menuWidth;
+            let left = rect.left;
+            const width = rect.width;
             if (left < 8) left = 8;
-            if (left + menuWidth > window.innerWidth - 8) {
-                left = window.innerWidth - 8 - menuWidth;
+            if (left + width > window.innerWidth - 8) {
+                left = window.innerWidth - 8 - width;
             }
 
-            this.menuStyle = {top: `${top}px`, left: `${left}px`};
+            this.menuStyle = {top: `${top}px`, left: `${left}px`, width: `${width}px`};
         },
         onDocumentClick(event) {
             const root = this.$refs.root;
@@ -141,6 +155,7 @@ export default {
 .split-button {
     display: inline-flex;
     align-items: stretch;
+    height: 32px;
 }
 
 .split-button:has(.action-segment:disabled) {
@@ -150,17 +165,16 @@ export default {
 .action-segment {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border: 2px solid var(--color-border-line);
+    gap: 8px;
+    padding: 0 12px 0 7px;
+    border: 1px solid var(--color-border-line);
     background-color: var(--color-secondary-background);
     color: var(--color-secondary-text);
-    border-radius: 8px 0 0 8px;
-    font-family: Satoshi-Bold;
-    font-size: 0.72rem;
+    border-radius: 12px 0 0 12px;
+    font-family: Satoshi-Regular;
+    font-size: 0.85rem;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 200ms ease;
 }
 
 .action-segment svg {
@@ -168,10 +182,19 @@ export default {
     height: 1rem;
 }
 
-/* Selector-style hover tint; also applied while the menu is open */
-.action-segment:hover:not(:disabled),
-.split-button.open .action-segment {
+/* Selector-style hover tint */
+.action-segment:hover:not(:disabled) {
     background-color: color-mix(in srgb, var(--color-tertiary-text), transparent 80%);
+}
+
+/* While open the meeting corners tighten to 4px so button and menu read as
+   one connected block (top corners when the menu flipped above) */
+.split-button.open .action-segment {
+    border-radius: 12px 0 0 4px;
+}
+
+.split-button.open.flipped .action-segment {
+    border-radius: 4px 0 0 12px;
 }
 
 .action-segment:disabled {
@@ -179,19 +202,18 @@ export default {
 }
 
 .menu-segment {
-    width: 26px;
+    width: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
     /* No left border: the action segment's right border acts as the divider */
-    border-width: 2px 2px 2px 0;
+    border-width: 1px 1px 1px 0;
     border-style: solid;
     border-color: var(--color-border-line);
     background-color: var(--color-secondary-background);
     color: var(--color-secondary-text);
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 12px 12px 0;
     cursor: pointer;
-    transition: background-color 200ms ease;
 }
 
 .menu-segment:hover:not(:disabled),
@@ -199,13 +221,21 @@ export default {
     background-color: color-mix(in srgb, var(--color-tertiary-text), transparent 80%);
 }
 
+.split-button.open .menu-segment {
+    border-radius: 0 12px 4px 0;
+}
+
+.split-button.open.flipped .menu-segment {
+    border-radius: 0 4px 12px 0;
+}
+
 .menu-segment:disabled {
     cursor: not-allowed;
 }
 
 .menu-segment svg {
-    width: 1.1rem;
-    height: 1.1rem;
+    width: 1rem;
+    height: 1rem;
 }
 
 .menu-segment svg.rotate {
@@ -217,46 +247,37 @@ export default {
 /* The menu is teleported to <body>, so its styles are unscoped */
 .dropdown-menu {
     position: fixed;
-    min-width: 150px;
     list-style: none;
-    padding: 5px;
+    padding: 4px;
     margin: 0;
+    box-sizing: border-box;
     background-color: var(--color-secondary-background);
-    border: 2px solid var(--color-border-line);
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--color-border-line);
+    border-radius: 4px 4px 12px 12px;
     z-index: 10002;
     user-select: none;
-    animation: dropdown-menu-in 150ms ease;
-    transform-origin: top right;
 }
 
-@keyframes dropdown-menu-in {
-    from {
-        opacity: 0;
-        transform: scale(0.92);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+.dropdown-menu.flipped {
+    border-radius: 12px 12px 4px 4px;
 }
 
 .dropdown-menu-item {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 10px;
-    border-radius: 6px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 8px;
     cursor: pointer;
-    font-family: Satoshi-Bold;
-    font-size: 0.8rem;
-    color: var(--color-primary-text);
-    transition: background-color 150ms ease;
+    font-family: Satoshi-Regular;
+    font-size: 0.85rem;
+    color: var(--color-secondary-text);
+    white-space: nowrap;
 }
 
 .dropdown-menu-item:hover {
-    background-color: color-mix(in srgb, var(--color-tertiary-background), transparent 50%);
+    background-color: color-mix(in srgb, var(--color-tertiary-text), transparent 80%);
 }
 
 .dropdown-menu-item svg {
