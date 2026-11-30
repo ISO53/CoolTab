@@ -1,121 +1,192 @@
 <template>
-    <div class="dropdown-select" @click="toggleDropdown" v-click-outside="closeDropdown">
-        <div>{{ modelValue || "Select an Option" }}</div>
+	<div :class="['dropdown-select', { open: isOpen }]" @click="toggleDropdown" v-click-outside="closeDropdown">
+		<div class="dropdown-value">
+			<Icon v-if="selectedIcon" :name="selectedIcon" />
+			{{ selectedLabel }}
+		</div>
+		<Icon name="keyboard-arrow-down" class="arrow-logo" :class="{ rotate: isOpen }" />
 
-        <ul v-if="isOpen" class="dropdown-options">
-            <li
-                v-for="(value, index) in values"
-                :key="index"
-                @click.stop="
-                    selectValue(value);
-                    closeDropdown();
-                "
-                class="dropdown-option"
-            >
-                {{ value }}
-            </li>
-        </ul>
-
-        <Icon name="keyboard-arrow-down" class="arrow-logo" :class="{rotate: isOpen}" />
-    </div>
+		<ul v-if="isOpen" class="dropdown-options" :style="{ top: optionsTop }">
+			<li v-for="(option, index) in values" :key="index"
+				:class="['dropdown-option', { selected: optionValue(option) === modelValue }]" @click.stop="
+					selectValue(option);
+				closeDropdown();
+				">
+				<Icon v-if="optionIcon(option)" :name="optionIcon(option)" />
+				<span class="option-label">{{ optionLabel(option) }}</span>
+				<Icon v-if="optionValue(option) === modelValue" name="check" class="check-logo" />
+			</li>
+		</ul>
+	</div>
 </template>
 
 <script>
-import {useSettingsStore} from "@/settings";
+// Geometry mirrored by the CSS below; keep them in sync.
+const TRIGGER_HEIGHT = 40; // .dropdown-select height
+const TRIGGER_BORDER = 1; // .dropdown-select border
+const OPTION_HEIGHT = 36; // .dropdown-option height
+const PANEL_CHROME = 5; // .dropdown-options border + padding above the first row
 
 export default {
-    name: "DropdownSelect",
-    setup() {
-        const settingsStore = useSettingsStore();
-        return {settingsStore};
-    },
-    props: {
-        modelValue: {
-            type: String,
-            default: "Google",
-        },
-        values: {
-            type: Array,
-            required: true,
-        },
-        onSelect: {
-            type: Function,
-        },
-    },
-    data() {
-        return {
-            isOpen: false,
-        };
-    },
-    methods: {
-        toggleDropdown() {
-            this.isOpen = !this.isOpen;
-        },
-        closeDropdown() {
-            this.isOpen = false;
-        },
-        selectValue(value) {
-            this.$emit("update:modelValue", value);
-            this.onSelect(value);
-        },
-    },
+	name: "DropdownSelect",
+	props: {
+		modelValue: {
+			type: String,
+			default: "Google",
+		},
+		values: {
+			type: Array,
+			required: true,
+		},
+		onSelect: {
+			type: Function,
+		},
+	},
+	data() {
+		return {
+			isOpen: false,
+		};
+	},
+	computed: {
+		selectedLabel() {
+			const option = this.values.find((option) => this.optionValue(option) === this.modelValue);
+			if (option) return this.optionLabel(option);
+			return this.modelValue || "Select an Option";
+		},
+		selectedIcon() {
+			const option = this.values.find((option) => this.optionValue(option) === this.modelValue);
+			return option ? this.optionIcon(option) : null;
+		},
+		// Opens the panel shifted so the selected option sits centered on the trigger
+		optionsTop() {
+			const index = Math.max(
+				this.values.findIndex((option) => this.optionValue(option) === this.modelValue),
+				0,
+			);
+			return `${TRIGGER_HEIGHT / 2 - TRIGGER_BORDER - PANEL_CHROME - OPTION_HEIGHT / 2 - index * OPTION_HEIGHT}px`;
+		},
+	},
+	methods: {
+		// Options may be plain strings or {label, icon, value} objects; value
+		// decouples the stored identity from the displayed label
+		optionLabel(option) {
+			return typeof option === "object" ? option.label : option;
+		},
+		optionValue(option) {
+			return typeof option === "object" && option.value !== undefined ? option.value : this.optionLabel(option);
+		},
+		optionIcon(option) {
+			return typeof option === "object" ? option.icon : null;
+		},
+		toggleDropdown() {
+			this.isOpen = !this.isOpen;
+		},
+		closeDropdown() {
+			this.isOpen = false;
+		},
+		selectValue(option) {
+			this.$emit("update:modelValue", this.optionValue(option));
+			if (this.onSelect) this.onSelect(this.optionValue(option));
+		},
+	},
 };
 </script>
 
 <style scoped>
 .dropdown-select {
-    position: relative;
-    background-color: var(--color-secondary-background);
-    color: rgb(200, 200, 200);
-    width: 100%;
-    padding: 8px 12px 8px 12px;
-    border-radius: 10px;
-    cursor: pointer;
-    border: 2px solid var(--color-border-line);
-    transition: color 200ms ease;
-    user-select: none;
-    font-size: 1rem;
-    font-family: Satoshi-Regular;
-    color: var(--color-secondary-text);
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background-color: var(--color-secondary-background);
+	color: var(--color-secondary-text);
+	width: 180px;
+	height: 40px;
+	padding: 0 10px 0 12px;
+	border-radius: 12px;
+	border: 1px solid var(--color-border-line);
+	cursor: pointer;
+	user-select: none;
+	font-size: 1rem;
+	font-family: Satoshi-Regular;
+}
+
+.dropdown-value {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* While open the panel replaces the trigger visually; hide its chrome so
+   nothing peeks out around the panel's rounded corners. */
+.dropdown-select.open {
+	background-color: transparent;
+	border-color: transparent;
+}
+
+.dropdown-value svg {
+	width: 1.2rem;
+	height: 1.2rem;
+	flex-shrink: 0;
 }
 
 .arrow-logo {
-    position: absolute;
-    width: 26px;
-    height: 26px;
-    top: 8px;
-    right: 4px;
+	width: 1.2rem;
+	height: 1.2rem;
+	flex-shrink: 0;
 }
 
 .rotate {
-    transform: rotate(180deg);
+	transform: rotate(180deg);
 }
 
 .dropdown-options {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    list-style: none;
-    padding: 5px;
-    margin-top: 5px;
-    max-height: 160px;
-    overflow-y: auto;
-    background-color: var(--color-secondary-background);
-    border-radius: 10px;
-    cursor: pointer;
-    border: 2px solid var(--color-border-line);
-    user-select: none;
-    z-index: 5;
+	position: absolute;
+	left: -1px;
+	width: calc(100% + 2px);
+	padding: 4px;
+	list-style: none;
+	margin: 0;
+	background-color: var(--color-secondary-background);
+	border: 1px solid var(--color-border-line);
+	border-radius: 12px;
+	cursor: pointer;
+	user-select: none;
+	z-index: 5;
 }
 
 .dropdown-option {
-    padding: 5px 8px 5px 8px;
-    cursor: pointer;
-    border-radius: 5px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 36px;
+	padding: 0 8px;
+	border-radius: 8px;
+	color: var(--color-secondary-text);
+	white-space: nowrap;
+}
+
+.dropdown-option svg {
+	width: 1.2rem;
+	height: 1.2rem;
+	flex-shrink: 0;
 }
 
 .dropdown-option:hover {
-    background-color: color-mix(in srgb, var(--color-tertiary-text), transparent 80%);
+	background-color: color-mix(in srgb, var(--color-tertiary-text), transparent 80%);
+}
+
+.option-label {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.check-logo {
+	color: var(--color-primary-text);
 }
 </style>

@@ -110,7 +110,7 @@ export default {
     z-index: 10000;
     border-top-right-radius: 20px;
     border-bottom-right-radius: 20px;
-    padding: 16px 16px 16px 0;
+    padding: 0 0 0 0;
     overflow: hidden;
     box-sizing: border-box;
 }

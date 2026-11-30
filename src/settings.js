@@ -10,7 +10,7 @@ export const useSettingsStore = defineStore("settings", {
         backgroundImageFileName: localStorage.getItem("background-image-file-name") || null,
         backgroundSize: localStorage.getItem("background-size") || "Cover",
         searchEngine: localStorage.getItem("search-engine") || "Google",
-        openSearchResultIn: localStorage.getItem("open-search-result-in") || "New Tab",
+        openSearchResultIn: getBooleanSetting("open-search-result-in", true),
         searchSuggestions: localStorage.getItem("search-suggestions") !== "Disabled",
         searchHistory: getSearchHistory(),
         currentWeatherInfo: getCurrentWeatherInfo(),
@@ -23,6 +23,7 @@ export const useSettingsStore = defineStore("settings", {
         widgetBackground: localStorage.getItem("widget-background") || "Color",
         colors: getColors(),
         colorPalette: getColorPalette(),
+        theme: localStorage.getItem("theme") || getColorPalette().theme,
         currentVersion: pkg?.version ? pkg.version : "0.0.0",
         savedVersion: getSavedVersion(),
         releaseNotes: null,
@@ -31,9 +32,8 @@ export const useSettingsStore = defineStore("settings", {
         todoItems: getTodoItems(),
         todoMaxTasks: parseInt(localStorage.getItem("todo-max-tasks")) || 25,
         analogClockStyle: localStorage.getItem("analog-clock-style") || "Minimal",
-        hourlyWeatherRotation: localStorage.getItem("hourly-weather-rotation") || "Enabled",
         largeStockRange: localStorage.getItem("large-stock-range") || "1D",
-        dailyWallpapers: localStorage.getItem("daily-wallpapers") || "Disabled",
+        dailyWallpapers: getBooleanSetting("daily-wallpapers", false),
         wallpaperColors: localStorage.getItem("wallpaper-colors") || "Follow wallpaper",
         dailyWallpaper: getDailyWallpaper(),
 		location: getLocation(),
@@ -99,9 +99,9 @@ export const useSettingsStore = defineStore("settings", {
             this.searchEngine = engine;
             storeInLocalStorage("search-engine", engine);
         },
-        setOpenSearchResultIn(choice) {
-            this.openSearchResultIn = choice;
-            storeInLocalStorage("open-search-result-in", choice);
+        setOpenSearchResultIn(value) {
+            this.openSearchResultIn = value;
+            storeInLocalStorage("open-search-result-in", value);
         },
         setSearchSuggestions(choice) {
             this.searchSuggestions = choice === "Enabled";
@@ -227,6 +227,10 @@ export const useSettingsStore = defineStore("settings", {
         setColorPalette(palette) {
             this.colorPalette = palette;
             storeInLocalStorage("color-palette", JSON.stringify(palette));
+        },
+        setTheme(theme) {
+            this.theme = theme;
+            storeInLocalStorage("theme", theme);
         },
         dismissUpdatePopup() {
             this.setSavedVersion(this.currentVersion);
@@ -431,17 +435,13 @@ export const useSettingsStore = defineStore("settings", {
             this.analogClockStyle = style;
             storeInLocalStorage("analog-clock-style", style);
         },
-        setHourlyWeatherRotation(rotation) {
-            this.hourlyWeatherRotation = rotation;
-            storeInLocalStorage("hourly-weather-rotation", rotation);
-        },
         setLargeStockRange(range) {
             this.largeStockRange = range;
             storeInLocalStorage("large-stock-range", range);
         },
-        setDailyWallpapers(choice) {
-            this.dailyWallpapers = choice;
-            storeInLocalStorage("daily-wallpapers", choice);
+        setDailyWallpapers(value) {
+            this.dailyWallpapers = value;
+            storeInLocalStorage("daily-wallpapers", value);
         },
         setWallpaperColors(choice) {
             this.wallpaperColors = choice;
@@ -486,7 +486,7 @@ export const useSettingsStore = defineStore("settings", {
 		        this.setBackgroundImageFileName(settings.backgroundImageFileName);
 		    if (settings.backgroundSize !== undefined) this.setBackgroundSize(settings.backgroundSize);
 		    // We no longer override searchEngine, openSearchResultIn, quickLinks, stock, todoMaxTasks,
-		    // hourlyWeatherRotation, todoItems, hourlyWeatherInfo, weeklyWeatherInfo and currentWeatherInfo from styles
+		    // todoItems, hourlyWeatherInfo, weeklyWeatherInfo and currentWeatherInfo from styles
 		    if (settings.widgetBackground !== undefined) this.setWidgetBackground(settings.widgetBackground);
 		    if (settings.colors !== undefined) this.setColors(settings.colors);
 		    if (settings.colorPalette !== undefined) this.setColorPalette(settings.colorPalette);
@@ -541,6 +541,19 @@ function storeInLocalStorage(key, value) {
     } else {
         localStorage.setItem(key, value);
     }
+}
+
+/**
+ * Reads a boolean setting, accepting both the stored booleans ("true"/"false")
+ * and the legacy string values ("Enabled"/"Disabled") written by older versions
+ * @param {String} key key for local storage
+ * @param {Boolean} def default when the key is unset
+ * @returns {Boolean}
+ */
+function getBooleanSetting(key, def) {
+    const value = localStorage.getItem(key);
+    if (value === null) return def;
+    return value === "true" || value === "Enabled";
 }
 
 /**
@@ -649,13 +662,12 @@ function getStock() {
 }
 
 /**
- * @returns {{orientation: String, open_link_in: String}}
+ * @returns {{orientation: String}}
  */
 function getQuickLinks() {
     const quickLinks = localStorage.getItem("quick-links");
     const def = {
         orientation: "Horizontal",
-        open_link_in: "New Tab",
     };
 
     if (quickLinks) {
@@ -663,6 +675,7 @@ function getQuickLinks() {
             const parsed = JSON.parse(quickLinks);
             delete parsed.images; // Cleanup legacy data
             delete parsed.links; // Links were replaced by topSites
+            delete parsed.open_link_in; // Merged into "open-search-result-in"
             return parsed;
         } catch {
             return def;

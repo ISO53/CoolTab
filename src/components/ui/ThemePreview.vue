@@ -36,12 +36,24 @@
 		</div>
 
 		<span class="preview-chip">Preview</span>
+
+		<div class="palette-info">
+			<Icon name="info" />
+			<h2 v-if="settingsStore.theme === 'Dark'">Dark themes are best suited for dark colored wallpapers.</h2>
+			<h2 v-else>Light themes are best suited for light colored wallpapers.</h2>
+		</div>
 	</div>
 </template>
 
 <script>
+import {useSettingsStore} from "@/settings";
+
 export default {
 	name: "ThemePreview",
+	setup() {
+		const settingsStore = useSettingsStore();
+		return {settingsStore};
+	},
 	props: {
 		previewPalette: {
 			type: Object,
@@ -339,5 +351,33 @@ export default {
 	font-family: Satoshi-Bold;
 	font-size: 0.72rem;
 	z-index: 3;
+}
+
+/* ── Bottom-left info ── */
+.palette-info {
+	position: absolute;
+	bottom: 12px;
+	left: 12px;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 5px;
+	z-index: 3;
+	pointer-events: none;
+}
+
+.palette-info > svg {
+	width: 1.2rem;
+	height: 1.2rem;
+	color: var(--color-secondary-text);
+}
+
+.palette-info > h2 {
+	font-family: Satoshi-Light;
+	color: var(--color-secondary-text);
+	font-size: 1rem;
+	margin: 0;
+	font-weight: normal;
+	white-space: nowrap;
 }
 </style>

@@ -35,7 +35,7 @@ function buildDisplayUrl(rawUrl) {
 export async function rotateDailyWallpaper({ force = false } = {}) {
     const settingsStore = useSettingsStore();
 
-    if (settingsStore.dailyWallpapers !== "Enabled") return;
+    if (!settingsStore.dailyWallpapers) return;
 
     const today = localDate();
     if (!force && settingsStore.dailyWallpaper?.date === today) return;

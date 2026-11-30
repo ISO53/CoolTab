@@ -192,7 +192,7 @@ export default {
     border-radius: 10px;
     overflow: hidden;
     background-color: var(--color-secondary-background);
-    border: 2px solid var(--color-border-line);
+    border: 1px solid var(--color-border-line);
     transition:
         border-color 200ms ease,
         transform 200ms ease;
