@@ -16,7 +16,7 @@
 			</div>
 			<div class="preview-container">
 				<div class="preview-wrapper">
-					<component :is="widget.name" class="widget-preview" />
+					<component :is="widget.name" class="widget-preview" :style="previewStyle(widget)" />
 				</div>
 			</div>
 			<div class="widget-info">
@@ -72,6 +72,15 @@ export default {
 		};
 	},
 	methods: {
+		// Miniature of the real widget box: same width/height aspect, fitted into
+		// the 600x400 stage. Widget roots fill whatever box they get (100%/100%),
+		// and components like QuickLinks derive their layout from the widget's
+		// dimensions — so the preview must present the same aspect as the live
+		// GridItem or every widget renders distorted.
+		previewStyle(widget) {
+			const scale = Math.min(520 / widget.width, 340 / widget.height);
+			return {width: widget.width * scale + "px", height: widget.height * scale + "px"};
+		},
 		setWidgetSelected(widget, isSelected) {
             widget.selected = isSelected;
             this.settingsStore.setWidgets(this.settingsStore.widgets);
@@ -89,21 +98,6 @@ export default {
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
     padding: 4px 0;
-}
-
-.widget-preview:has(.quick-links.horizontal) {
-	height: 10cqh;
-	width: 50cqw;
-}
-
-.widget-preview:has(.quick-links.vertical) {
-	height: 50cqh;
-	width: 10cqh;
-}
-
-.widget-preview:has(.search-bar) {
-	height: 10cqh;
-	width: 50cqw;
 }
 
 .widget-card {
