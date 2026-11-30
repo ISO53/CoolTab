@@ -133,6 +133,11 @@ async function seedStoreFromSnapshot(store, style) {
     store.widgetAreaColumns = s.widgetAreaColumns ?? 33;
     store.analogClockStyle = s.analogClockStyle ?? "Minimal";
     if (s.colors) store.colors = JSON.parse(JSON.stringify(s.colors));
+    // Otherwise the preview renders QuickLinks with the live user's orientation
+    // against the style's dimensions
+    if (s.quickLinksOrientation) {
+        store.quickLinks = {...store.quickLinks, orientation: s.quickLinksOrientation};
+    }
 
     // Background: prefer the style's own copy in IndexedDB, fall back to the snapshot's
     // remote URL (community imports keep their wallpaper as a URL, not a local blob).

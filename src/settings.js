@@ -473,6 +473,7 @@ export const useSettingsStore = defineStore("settings", {
 		        widgets: JSON.parse(JSON.stringify(this.widgets)),
 		        widgetAreaColumns: this.widgetAreaColumns,
 		        analogClockStyle: this.analogClockStyle,
+		        quickLinksOrientation: this.quickLinks.orientation,
 		    };
 		},
 		async applyStyleSettings(settings) {
@@ -485,7 +486,7 @@ export const useSettingsStore = defineStore("settings", {
 		    if (settings.backgroundImageFileName !== undefined)
 		        this.setBackgroundImageFileName(settings.backgroundImageFileName);
 		    if (settings.backgroundSize !== undefined) this.setBackgroundSize(settings.backgroundSize);
-		    // We no longer override searchEngine, openSearchResultIn, quickLinks, stock, todoMaxTasks,
+		    // We no longer override searchEngine, openSearchResultIn, stock, todoMaxTasks,
 		    // todoItems, hourlyWeatherInfo, weeklyWeatherInfo and currentWeatherInfo from styles
 		    if (settings.widgetBackground !== undefined) this.setWidgetBackground(settings.widgetBackground);
 		    if (settings.colors !== undefined) this.setColors(settings.colors);
@@ -493,6 +494,7 @@ export const useSettingsStore = defineStore("settings", {
 		    if (settings.widgets !== undefined) this.setWidgets(settings.widgets);
 		    if (settings.widgetAreaColumns !== undefined) this.setWidgetAreaColumns(settings.widgetAreaColumns);
 		    if (settings.analogClockStyle !== undefined) this.setAnalogClockStyle(settings.analogClockStyle);
+		    if (settings.quickLinksOrientation !== undefined) this.setQuickLinks({...this.quickLinks, orientation: settings.quickLinksOrientation});
 		},
 		setOnboarding(onboarding) {
 			this.onboarding = onboarding;
@@ -987,14 +989,32 @@ function getColorPalette() {
  */
 function getUserStyles() {
     const styles = localStorage.getItem("user-styles");
+    let parsed = [];
     if (styles) {
         try {
-            return JSON.parse(styles);
+            parsed = JSON.parse(styles);
         } catch {
             return [];
         }
     }
-    return [];
+    if (!Array.isArray(parsed)) return [];
+
+    // MIGRATION - backfill quickLinksOrientation onto snapshots saved before the
+    // field existed: resize mirrors the orientation, dimensions are the fallback.
+    let changed = false;
+    for (const style of parsed) {
+        if (!style?.settings || style.settings.quickLinksOrientation) continue;
+        const widget = style.settings.widgets?.find((w) => w?.name === "QuickLinks");
+        if (!widget) continue;
+        if (widget.resize === "vertical" || widget.resize === "horizontal") {
+            style.settings.quickLinksOrientation = widget.resize === "vertical" ? "Vertical" : "Horizontal";
+        } else if (Number.isFinite(widget.width) && Number.isFinite(widget.height)) {
+            style.settings.quickLinksOrientation = widget.height > widget.width ? "Vertical" : "Horizontal";
+        }
+        if (style.settings.quickLinksOrientation) changed = true;
+    }
+    if (changed) storeInLocalStorage("user-styles", JSON.stringify(parsed));
+    return parsed;
 }
 
 /**
