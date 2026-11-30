@@ -95,7 +95,7 @@ const SETTINGS_GROUPS = [
 			title: "Search Engine",
 			description: "Engine used by the search bar.",
 			type: "dropdown",
-			values: ["Google", "Bing", "DuckDuckGo", "Yahoo", "Ecosia", "Yandex", "Startpage", "Swisscows"],
+			values: ["Google", "Bing", "DuckDuckGo", "Yahoo", "Brave", "Ecosia", "Yandex", "Startpage", "Swisscows"],
 			get: (s) => s.searchEngine,
 			set: (s, value) => s.setSearchEngine(value),
 		},
