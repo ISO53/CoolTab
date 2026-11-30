@@ -111,7 +111,7 @@ const SETTINGS_GROUPS = [
 			description: "Show suggestions from your history and the search engine while typing.",
 			type: "toggle",
 			get: (s) => s.searchSuggestions,
-			set: (s, value) => s.setSearchSuggestions(value ? "Enabled" : "Disabled"),
+			set: (s, value) => s.setSearchSuggestions(value),
 		},
 	],
 	[

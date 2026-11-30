@@ -11,7 +11,7 @@ export const useSettingsStore = defineStore("settings", {
         backgroundSize: localStorage.getItem("background-size") || "Cover",
         searchEngine: localStorage.getItem("search-engine") || "Google",
         openSearchResultIn: getBooleanSetting("open-search-result-in", true),
-        searchSuggestions: localStorage.getItem("search-suggestions") !== "Disabled",
+        searchSuggestions: getBooleanSetting("search-suggestions", true),
         searchHistory: getSearchHistory(),
         currentWeatherInfo: getCurrentWeatherInfo(),
         stock: getStock(),
@@ -48,7 +48,7 @@ export const useSettingsStore = defineStore("settings", {
             // Setting a background manually is a takeover: it turns the daily
             // rotation off (the daily wallpaper never flows through here —
             // it renders straight from its CDN URL per Unsplash guidelines).
-            this.setDailyWallpapers("Disabled");
+            this.setDailyWallpapers(false);
             if (this.backgroundImage?.startsWith("blob:")) {
                 URL.revokeObjectURL(this.backgroundImage);
             }
@@ -103,9 +103,9 @@ export const useSettingsStore = defineStore("settings", {
             this.openSearchResultIn = value;
             storeInLocalStorage("open-search-result-in", value);
         },
-        setSearchSuggestions(choice) {
-            this.searchSuggestions = choice === "Enabled";
-            storeInLocalStorage("search-suggestions", choice);
+        setSearchSuggestions(value) {
+            this.searchSuggestions = value;
+            storeInLocalStorage("search-suggestions", value);
         },
         setSearchHistory(items) {
             this.searchHistory = items;
@@ -479,7 +479,7 @@ export const useSettingsStore = defineStore("settings", {
 		async applyStyleSettings(settings) {
 			// Applying a style is a manual design takeover, same as uploading
 			// an image: the daily rotation hands control back to the user.
-			this.setDailyWallpapers("Disabled");
+			this.setDailyWallpapers(false);
 			if (settings.backgroundImage !== undefined) {
 		        await this.setBackgroundImage(settings.backgroundImage);
 		    }
