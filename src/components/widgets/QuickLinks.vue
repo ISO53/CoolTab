@@ -70,22 +70,21 @@ export default {
     async mounted() {
         this.sites = await getTopSites();
     },
-    beforeUnmount() {
-        // Revoke all favicon object URLs to free memory
-        Object.values(this.faviconSrcs).forEach((url) => {
-            if (url?.startsWith("blob:")) {
-                URL.revokeObjectURL(url);
-            }
-        });
-    },
     methods: {
-        async loadFavicons() {
-            for (const site of this.visibleSites) {
-                if (site.url in this.faviconSrcs) continue;
+        loadFavicons() {
+            const pending = this.visibleSites.filter((site) => !(site.url in this.faviconSrcs));
+            if (!pending.length) return;
+
+            for (const site of pending) {
                 // Placeholder while resolving; null means "no favicon"
                 this.faviconSrcs[site.url] = null;
-                this.faviconSrcs[site.url] = await getFavicon(site.url);
             }
+
+            Promise.all(
+                pending.map(async (site) => {
+                    this.faviconSrcs[site.url] = await getFavicon(site.url);
+                }),
+            );
         },
     },
 };
