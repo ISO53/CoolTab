@@ -14,7 +14,7 @@ import {createPinia} from "pinia";
 import {getItem} from "./db";
 import {clickOutside} from "./clickOutside";
 import StyleRenderRoot from "@/components/ui/StyleRenderRoot.vue";
-import Svg from "@/components/ui/Svg.vue";
+import Icon from "@/components/ui/Icon.vue";
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_QUALITY = 0.85;
@@ -70,7 +70,7 @@ export async function renderStylePreview(style) {
 
     const pinia = createPinia();
     const app = createApp(StyleRenderRoot);
-    app.component("Svg", Svg);
+    app.component("Icon", Icon);
     app.directive("click-outside", clickOutside);
     app.use(pinia);
 

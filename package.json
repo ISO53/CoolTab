@@ -1,6 +1,6 @@
 {
   "name": "cool-tab",
-  "version": "1.23.19",
+  "version": "1.23.20",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +14,6 @@
     "@zumer/snapdom": "^3.8.0",
     "driver.js": "^1.6.0",
     "pinia": "^2.2.4",
-    "qweather-icons": "^1.8.0",
     "vue": "^3.4.29"
   },
   "devDependencies": {
