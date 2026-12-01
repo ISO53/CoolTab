@@ -1,9 +1,9 @@
 <template>
     <div class="app">
         <Background />
-        <Sidebar ref="sidebarRef" />
+        <Sidebar v-if="sidebarMounted" :open="sidebarOpen" @close="sidebarOpen = false" />
         <NewFeaturesPanel />
-        <Onboarding />
+        <Onboarding @start-tour="preloadSidebar" />
         <WallpaperCredit />
         <Buttons
             @toggle-sidebar="toggleSidebar"
@@ -34,7 +34,6 @@
 import Grid from "@/components/ui/Grid.vue";
 import GridItem from "@/components/ui/GridItem.vue";
 import Background from "@/components/ui/Background.vue";
-import Sidebar from "@/components/ui/Sidebar.vue";
 import SearchBar from "@/components/widgets/SearchBar.vue";
 import Calendar from "@/components/widgets/Calendar.vue";
 import AnalogClock from "@/components/widgets/AnalogClock.vue";
@@ -54,6 +53,11 @@ import Onboarding from "./components/ui/Onboarding.vue";
 import WallpaperCredit from "./components/ui/WallpaperCredit.vue";
 import { useSettingsStore } from "./settings";
 import { rotateDailyWallpaper } from "./utils/dailyWallpaper";
+import { defineAsyncComponent } from "vue";
+
+// Sidebar and all 5 settings tabs are lazy loaded on first open so normal
+// new tabs don't parse or mount ThemePreview, Settings, Styles, etc.
+const Sidebar = defineAsyncComponent(() => import("@/components/ui/Sidebar.vue"));
 
 export default {
     name: "App",
@@ -98,6 +102,8 @@ export default {
     data() {
         return {
             editing: false,
+            sidebarOpen: false,
+            sidebarMounted: false,
         };
     },
     methods: {
@@ -105,7 +111,11 @@ export default {
             this.editing = !this.editing;
         },
         toggleSidebar() {
-            this.$refs.sidebarRef.toggleSidebar();
+            this.sidebarMounted = true;
+            this.sidebarOpen = !this.sidebarOpen;
+        },
+        preloadSidebar() {
+            this.sidebarMounted = true;
         },
         updateWidgetPosition(index, {x, y}) {
             const widgets = this.settingsStore.widgets;

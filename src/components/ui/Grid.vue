@@ -1,7 +1,14 @@
 <template>
     <div class="grid" ref="grid">
-        <!-- Canvas for rendering grid points -->
-        <canvas :class="{hide: !editing}" ref="gridCanvas" class="grid-canvas" :width="width" :height="height" :style="{ left: offsetX + 'px', top: offsetY + 'px' }"></canvas>
+        <!-- Canvas only mounted in edit mode to avoid allocating a full-screen bitmap on every new tab -->
+        <canvas
+            v-if="editing"
+            ref="gridCanvas"
+            class="grid-canvas"
+            :width="width"
+            :height="height"
+            :style="{ left: offsetX + 'px', top: offsetY + 'px' }"
+        ></canvas>
 
         <!-- Slot to add Grid Items dynamically -->
         <div class="grid-items" :style="{ width: width + 'px', height: height + 'px', left: offsetX + 'px', top: offsetY + 'px' }">
@@ -11,6 +18,8 @@
 </template>
 
 <script>
+const TAU = Math.PI * 2;
+
 export default {
     name: "Grid",
     props: {
@@ -37,9 +46,11 @@ export default {
     watch: {
         editing(newVal) {
             if (newVal) {
-                this.startAnimation();
+                this.$nextTick(() => {
+                    if (this.editing) this.startAnimation();
+                });
             } else {
-                cancelAnimationFrame(this.animationFrameId);
+                this.stopAnimation();
             }
         },
         cols() {
@@ -48,26 +59,28 @@ export default {
     },
     beforeUnmount() {
         window.removeEventListener("resize", this.update);
-        cancelAnimationFrame(this.animationFrameId);
+        this.stopAnimation();
     },
     methods: {
         drawGridPoints() {
             const canvas = this.$refs.gridCanvas;
+            if (!canvas || this.step <= 0) return;
             const ctx = canvas.getContext("2d");
 
             ctx.clearRect(0, 0, this.width, this.height);
             ctx.fillStyle = this.dotColor;
 
-            // Adjust dot size based on animation time
-            const scale = 1.5 + Math.sin(this.time * 0.05) * 0.5;
+            // Adjust dot size based on animation time, batched into a single path fill
+            const radius = 1.5 * (1.5 + Math.sin(this.time * 0.05) * 0.5);
 
+            ctx.beginPath();
             for (let x = 0; x <= this.width; x += this.step) {
                 for (let y = 0; y <= this.height; y += this.step) {
-                    ctx.beginPath();
-                    ctx.arc(x, y, 1.5 * scale, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.moveTo(x + radius, y);
+                    ctx.arc(x, y, radius, 0, TAU);
                 }
             }
+            ctx.fill();
         },
         update() {
             const containerWidth = this.$refs.grid.offsetWidth;
@@ -82,15 +95,25 @@ export default {
             this.offsetX = (containerWidth - this.width) / 2;
             this.offsetY = (containerHeight - this.height) / 2;
 
-            requestAnimationFrame(this.drawGridPoints);
+            if (this.editing) {
+                requestAnimationFrame(this.drawGridPoints);
+            }
         },
         startAnimation() {
+            this.stopAnimation();
             const animate = () => {
+                if (!this.editing) return;
                 this.time += 1;
                 this.drawGridPoints();
                 this.animationFrameId = requestAnimationFrame(animate);
             };
             this.animationFrameId = requestAnimationFrame(animate);
+        },
+        stopAnimation() {
+            if (this.animationFrameId) {
+                cancelAnimationFrame(this.animationFrameId);
+                this.animationFrameId = null;
+            }
         },
     },
 };
@@ -111,9 +134,5 @@ export default {
 
 .grid-items {
     position: absolute;
-}
-
-.hide {
-    opacity: 0;
 }
 </style>

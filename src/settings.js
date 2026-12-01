@@ -1,7 +1,6 @@
 import {defineStore} from "pinia";
 import pkg from "../package.json";
 import {getItem, setItem, removeItem} from "./utils/db";
-import {upload} from "@vercel/blob/client";
 import {normalizeUrl, frecencyRank} from "./utils/omnibox";
 
 export const useSettingsStore = defineStore("settings", {
@@ -387,7 +386,8 @@ export const useSettingsStore = defineStore("settings", {
                 }
 
                 if (blob) {
-                    // Upload to Vercel Blob
+                    // Upload to Vercel Blob (lazy-loaded only when sharing a style)
+                    const {upload} = await import("@vercel/blob/client");
                     const newBlob = await upload(fileName, blob, {
                         access: "public",
                         handleUploadUrl: "https://cool-tab-api.vercel.app/api/upload-image",

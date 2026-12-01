@@ -112,13 +112,15 @@ export function onboarding() {
 				},
 				onHighlightStarted: () => {
 					const slide = document.querySelector(".slide");
-					if (slide && slide.style.display === "none") {
-						slide.style.transition = "none";
+					if (!slide || slide.style.display === "none") {
+						if (slide) slide.style.transition = "none";
 						const btn = document.querySelector("#Buttons button:nth-child(2)");
 						if (btn) btn.click();
-						setTimeout(() => {
-							slide.style.transition = "";
-						}, 250);
+						if (slide) {
+							setTimeout(() => {
+								slide.style.transition = "";
+							}, 250);
+						}
 					}
 				},
 				onHighlighted: () => {

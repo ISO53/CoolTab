@@ -1,11 +1,11 @@
 <template>
     <div>
-        <Transition name="overlay">
-            <div v-show="isOpen" class="overlay" @click="toggleSidebar"></div>
+        <Transition name="overlay" appear>
+            <div v-show="open" class="overlay" @click="$emit('close')"></div>
         </Transition>
 
-        <Transition name="slide">
-            <div v-show="isOpen" class="slide">
+        <Transition name="slide" appear>
+            <div v-show="open" class="slide">
                 <Tabs :selected="'Theme'">
                     <Tab :label="'Theme'" :icon="'palette'">
                         <Theme />
@@ -28,7 +28,7 @@
                     </Tab>
                 </Tabs>
 
-                <button class="sidebar-close-btn" @click="toggleSidebar" title="Close settings">
+                <button class="sidebar-close-btn" @click="$emit('close')" title="Close settings">
                     <Icon name="arrow-left" />
                     <span class="close-tooltip">Close</span>
                 </button>
@@ -49,6 +49,13 @@ import {useSettingsStore} from "@/settings";
 
 export default {
     name: "Sidebar",
+    props: {
+        open: {
+            type: Boolean,
+            default: false,
+        },
+    },
+    emits: ["close"],
     setup() {
         const settingsStore = useSettingsStore();
         return {settingsStore};
@@ -61,16 +68,6 @@ export default {
         Theme,
         Settings,
         Widgets,
-    },
-    data() {
-        return {
-            isOpen: false,
-        };
-    },
-    methods: {
-        toggleSidebar() {
-            this.isOpen = !this.isOpen;
-        },
     },
 };
 </script>
