@@ -334,7 +334,9 @@ export default {
 }
 
 .morph-line, .morph-fill {
-    transition: all 500ms ease;
+    /* Animate only the path data; `all` would also animate stroke/fill
+       properties, forcing a style recalc through the whole 500ms window */
+    transition: d 500ms ease;
 }
 
 .dot {

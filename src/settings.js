@@ -1107,6 +1107,8 @@ function processImage(file) {
         }
         const img = new Image();
         img.onload = () => {
+            URL.revokeObjectURL(img.src);
+
             const screenWidth = window.screen.width * window.devicePixelRatio;
             const screenHeight = window.screen.height * window.devicePixelRatio;
 
@@ -1138,7 +1140,10 @@ function processImage(file) {
                 resolve(file);
             }
         };
-        img.onerror = () => resolve(file);
+        img.onerror = () => {
+            URL.revokeObjectURL(img.src);
+            resolve(file);
+        };
         img.src = URL.createObjectURL(file);
     });
 }
