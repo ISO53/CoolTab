@@ -1,11 +1,16 @@
 <template>
     <Widget style="border-radius: 50%">
-        <div class="clock" :class="settingsStore.analogClockStyle.toLowerCase()">
+        <div
+            :key="settingsStore.analogClockStyle + '-' + syncKey"
+            class="clock"
+            :class="settingsStore.analogClockStyle.toLowerCase()"
+            :style="clockDelayStyle"
+        >
             <!-- Minimal Style -->
             <template v-if="settingsStore.analogClockStyle === 'Minimal'">
-                <div class="hand hour-hand" :style="hourStyle"></div>
-                <div class="hand minute-hand" :style="minuteStyle"></div>
-                <div class="dot second-hand" :style="secondStyle"></div>
+                <div class="hand hour-hand"></div>
+                <div class="hand minute-hand"></div>
+                <div class="dot second-hand"></div>
             </template>
 
             <!-- Classic Style -->
@@ -13,9 +18,9 @@
                 <div class="ticks">
                     <div v-for="i in 12" :key="i" class="tick" :style="{ transform: `rotate(${i * 30}deg)` }"></div>
                 </div>
-                <div class="classic-hand hour-hand" :style="hourStyleClassic"></div>
-                <div class="classic-hand minute-hand" :style="minuteStyleClassic"></div>
-                <div class="classic-hand second-hand" :style="secondStyleClassic"></div>
+                <div class="classic-hand hour-hand"></div>
+                <div class="classic-hand minute-hand"></div>
+                <div class="classic-hand second-hand"></div>
                 <div class="center-dot"></div>
             </template>
         </div>
@@ -37,50 +42,38 @@ export default {
     },
     data() {
         return {
-            hourStyle: {},
-            minuteStyle: {},
-            secondStyle: {},
-            hourStyleClassic: {},
-            minuteStyleClassic: {},
-            secondStyleClassic: {},
+            syncKey: 0,
         };
+    },
+    computed: {
+        clockDelayStyle() {
+            // Recompute fresh wall-clock offsets whenever the style changes or the tab wakes up
+            void this.settingsStore.analogClockStyle;
+            void this.syncKey;
+
+            const now = new Date();
+            const secOffset = now.getSeconds() + now.getMilliseconds() / 1000;
+            const minOffset = now.getMinutes() * 60 + secOffset;
+            const hourOffset = (now.getHours() % 12) * 3600 + minOffset;
+
+            return {
+                "--second-delay": `-${secOffset.toFixed(3)}s`,
+                "--minute-delay": `-${minOffset.toFixed(3)}s`,
+                "--hour-delay": `-${hourOffset.toFixed(3)}s`,
+            };
+        },
     },
     mounted() {
-        this.updateClock();
-        const update = () => {
-            this.updateClock();
-            this.timer = requestAnimationFrame(update);
-        };
-        this.timer = requestAnimationFrame(update);
+        document.addEventListener("visibilitychange", this.handleVisibilityChange);
     },
     beforeUnmount() {
-        cancelAnimationFrame(this.timer);
+        document.removeEventListener("visibilitychange", this.handleVisibilityChange);
     },
     methods: {
-        updateClock() {
-            const now = new Date();
-            const ms = now.getMilliseconds();
-            const s = now.getSeconds();
-            const m = now.getMinutes();
-            const h = now.getHours();
-
-            // Minimal degrees
-            const secondDegree = ((s * 1000 + ms) / 60000) * 360 + 90;
-            const minuteDegree = (m / 60) * 360 + (s / 60) * 6 + 90;
-            const hourDegree = (h / 12) * 360 + (m / 60) * 30 + 90;
-
-            this.secondStyle = { transform: `rotate(${secondDegree}deg) translateX(-50%)` };
-            this.minuteStyle = { transform: `rotate(${minuteDegree}deg) translateX(-50%) translateX(1.5cqw)` };
-            this.hourStyle = { transform: `rotate(${hourDegree}deg) translateX(-50%) translateX(3cqw)` };
-
-            // Classic degrees
-            const secondDegreeClassic = ((s * 1000 + ms) / 60000) * 360 - 90;
-            const minuteDegreeClassic = (m / 60) * 360 + (s / 60) * 6 - 90;
-            const hourDegreeClassic = (h / 12) * 360 + (m / 60) * 30 - 90;
-
-            this.secondStyleClassic = { transform: `translateY(-50%) rotate(${secondDegreeClassic}deg)` };
-            this.minuteStyleClassic = { transform: `translateY(-50%) rotate(${minuteDegreeClassic}deg)` };
-            this.hourStyleClassic = { transform: `translateY(-50%) rotate(${hourDegreeClassic}deg)` };
+        handleVisibilityChange() {
+            if (document.visibilityState === "visible") {
+                this.syncKey += 1;
+            }
         },
     },
 };
@@ -108,6 +101,10 @@ export default {
     align-items: center;
 }
 
+.minimal .second-hand {
+    animation: spin-minimal-second 60s linear var(--second-delay, 0s) infinite;
+}
+
 .minimal .second-hand::after {
     content: "";
     width: 3cqw;
@@ -128,6 +125,10 @@ export default {
     border-radius: 1.5cqw;
 }
 
+.minimal .minute-hand {
+    animation: spin-minimal-minute 3600s linear var(--minute-delay, 0s) infinite;
+}
+
 .hour-hand {
     position: absolute;
     width: 35%;
@@ -137,6 +138,10 @@ export default {
     align-items: center;
     background-color: var(--color-secondary-text);
     border-radius: 3cqw;
+}
+
+.minimal .hour-hand {
+    animation: spin-minimal-hour 43200s linear var(--hour-delay, 0s) infinite;
 }
 
 /* Classic Styles */
@@ -174,18 +179,21 @@ export default {
     width: 25%;
     height: 1.5%;
     background-color: var(--color-secondary-text);
+    animation: spin-classic 43200s linear var(--hour-delay, 0s) infinite;
 }
 
 .classic .minute-hand {
     width: 38%;
     height: 1%;
     background-color: var(--color-tertiary-text);
+    animation: spin-classic 3600s linear var(--minute-delay, 0s) infinite;
 }
 
 .classic .second-hand {
     width: 42%;
     height: 0.5%;
     background-color: var(--color-primary-text);
+    animation: spin-classic 60s linear var(--second-delay, 0s) infinite;
 }
 
 .center-dot {
@@ -199,5 +207,41 @@ export default {
     z-index: 10;
     transform: translate(-50%, -50%);
     border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+@keyframes spin-minimal-second {
+    from {
+        transform: rotate(90deg) translateX(-50%);
+    }
+    to {
+        transform: rotate(450deg) translateX(-50%);
+    }
+}
+
+@keyframes spin-minimal-minute {
+    from {
+        transform: rotate(90deg) translateX(-50%) translateX(1.5cqw);
+    }
+    to {
+        transform: rotate(450deg) translateX(-50%) translateX(1.5cqw);
+    }
+}
+
+@keyframes spin-minimal-hour {
+    from {
+        transform: rotate(90deg) translateX(-50%) translateX(3cqw);
+    }
+    to {
+        transform: rotate(450deg) translateX(-50%) translateX(3cqw);
+    }
+}
+
+@keyframes spin-classic {
+    from {
+        transform: translateY(-50%) rotate(-90deg);
+    }
+    to {
+        transform: translateY(-50%) rotate(270deg);
+    }
 }
 </style>
