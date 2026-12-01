@@ -41,13 +41,9 @@ import WeeklyWeatherForecast from "@/components/widgets/WeeklyWeatherForecast.vu
 import TodoList from "@/components/widgets/TodoList.vue";
 import HourlyWeatherForecast from "@/components/widgets/HourlyWeatherForecast.vue";
 import MonthlyCalendar from "@/components/widgets/MonthlyCalendar.vue";
-import {defineAsyncComponent} from "vue";
+import Location from "@/components/widgets/Location.vue";
 
 import {useSettingsStore} from "@/settings";
-
-// Location widget is lazy loaded because it loads cobe library, a WebGL-based 3D globe library that
-// should not be loaded to RAM if the user doesn't use the widget.
-const Location = defineAsyncComponent(() => import("../widgets/Location.vue"));
 
 export default {
 	name: "Widgets",
