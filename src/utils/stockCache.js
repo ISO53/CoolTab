@@ -1,4 +1,4 @@
-import {fetchYahoo} from "./api";
+import {fetchYahoo, YAHOO_QUERY1_BASE} from "./api";
 
 /**
  * In-memory cache of Yahoo Finance chart data, shared by the Stock and
@@ -75,7 +75,7 @@ export async function getStockChart(ticker, rangeConfig, targetPoints = 99) {
     const request = (async () => {
         try {
             const data = await fetchYahoo(
-                `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=${rangeConfig.range}&interval=${rangeConfig.interval}`,
+                `${YAHOO_QUERY1_BASE}/v8/finance/chart/${encodeURIComponent(ticker)}?range=${rangeConfig.range}&interval=${rangeConfig.interval}`,
             );
 
             if (data?.chart?.result?.length > 0) {
