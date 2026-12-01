@@ -52,7 +52,7 @@
 <script>
 import Widget from "./Widget.vue";
 import {useSettingsStore} from "@/settings";
-import { YAHOO_QUERY1_BASE, fetchYahoo } from "@/utils/api";
+import {getStockChart, diffPercent} from "@/utils/stockCache";
 
 export default {
     name: "Stock",
@@ -70,6 +70,7 @@ export default {
             lastUpdated: null,
             intervalId: null,
             fetchIntervalId: null,
+            formatters: {},
         };
     },
     computed: {
@@ -92,10 +93,9 @@ export default {
         },
         formattedPrice() {
             if (!this.currentData) return "$0.00";
-            return new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: this.currentData.meta.currency || "USD",
-            }).format(this.currentData.meta.regularMarketPrice);
+            return this.getFormatter(this.currentData.meta.currency).format(
+                this.currentData.meta.regularMarketPrice,
+            );
         },
         pathData() {
             const targetPoints = 40;
@@ -132,71 +132,66 @@ export default {
             });
         }
     },
+    watch: {
+        "settingsStore.stock.tickers"() {
+            this.fetchAllStockInfo();
+        },
+    },
     mounted() {
         this.fetchAllStockInfo();
         this.fetchIntervalId = setInterval(this.fetchAllStockInfo, 60000); // Fetch every minute
         this.intervalId = setInterval(this.setSelected, 8000); // Cycle every 8 seconds
+        document.addEventListener("visibilitychange", this.handleVisibilityChange);
     },
     unmounted() {
         if (this.intervalId) clearInterval(this.intervalId);
         if (this.fetchIntervalId) clearInterval(this.fetchIntervalId);
+        document.removeEventListener("visibilitychange", this.handleVisibilityChange);
     },
     methods: {
+        // NumberFormat construction is expensive; cache one per currency
+        getFormatter(currency) {
+            const code = currency || "USD";
+            if (!this.formatters[code]) {
+                this.formatters[code] = new Intl.NumberFormat("en-US", {
+                    style: "currency",
+                    currency: code,
+                });
+            }
+            return this.formatters[code];
+        },
         async fetchAllStockInfo() {
+            if (document.hidden) return;
             const tickers = this.settingsStore.stock.tickers;
             if (!tickers?.length) return;
 
-            for (const ticker of tickers) {
-                try {
-                    const data = await fetchYahoo(`${YAHOO_QUERY1_BASE}/v8/finance/chart/${encodeURIComponent(ticker)}?range=1d&interval=1m`);
+            const results = await Promise.all(
+                tickers.map((ticker) => getStockChart(ticker, {range: "1d", interval: "1m"}, 40)),
+            );
 
-                    if (data.chart?.result?.length > 0) {
-                        const result = data.chart.result[0];
-                        const meta = result.meta;
-                        let rawPrices = result.indicators?.quote[0]?.close || [];
-
-                        // Filter out leading/trailing nulls if any, but better to just fill
-                        let lastValid = rawPrices.find(p => p !== null) ?? meta.regularMarketPrice;
-                        rawPrices = rawPrices.map(p => {
-                            if (p === null || p === undefined) return lastValid;
-                            lastValid = p;
-                            return p;
-                        });
-
-                        // Downsample to exactly 40 points for smooth transitions
-                        const targetPoints = 40;
-                        const prices = [];
-                        if (rawPrices.length > 0) {
-                            for (let i = 0; i < targetPoints; i++) {
-                                const index = Math.floor(i * (rawPrices.length - 1) / (targetPoints - 1));
-                                prices.push(rawPrices[index]);
-                            }
-                        }
-
-                        const currentPrice = meta.regularMarketPrice;
-                        const prevClose = meta.chartPreviousClose || meta.previousClose || currentPrice;
-                        const diffPercent = prevClose ? ((currentPrice - prevClose) / prevClose) * 100 : 0;
-
-                        // Use spread to ensure reactivity in Vue 3
-                        this.stockDataCache = {
-                            ...this.stockDataCache,
-                            [ticker]: {
-                                meta,
-                                prices,
-                                diffPercent
-                            }
-                        };
-                    }
-                } catch (e) {
-                    console.error("Error fetching live stock for", ticker, e);
-                }
+            const nextCache = {...this.stockDataCache};
+            for (let i = 0; i < tickers.length; i++) {
+                const data = results[i];
+                if (!data) continue;
+                nextCache[tickers[i]] = {
+                    meta: data.meta,
+                    prices: data.prices,
+                    diffPercent: diffPercent(data, {range: "1d", useRangeBase: false}),
+                };
             }
+            this.stockDataCache = nextCache;
             this.lastUpdated = new Date();
         },
         setSelected() {
             const tickers = this.settingsStore.stock.tickers;
             if (tickers && tickers.length > 0) {
                 this.selected = (this.selected + 1) % tickers.length;
+            }
+        },
+        handleVisibilityChange() {
+            // Back foreground: resume right away so stale prices refresh fast
+            if (document.visibilityState === "visible") {
+                this.fetchAllStockInfo();
             }
         },
     },
