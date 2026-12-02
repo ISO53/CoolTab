@@ -13,9 +13,8 @@
 
             <p class="teaser-description">
                 Every millisecond counts when you open a new tab dozens of times a day.
-                CoolTab is engineered to load faster and use less memory than the default
-                new tab in Chrome, Brave, and Firefox, so your browser stays snappy and your
-                system resources stay free.
+                Even with all 13 live widgets enabled, CoolTab loads faster and uses less memory
+                than the default new tab in Chrome, Brave, and Edge, with zero main-thread freezes.
             </p>
 
             <a href="#/benchmarks" class="btn-primary" @click="scrollTop">View Full Benchmarks</a>
@@ -30,9 +29,9 @@ const sectionRef = ref(null)
 let observer = null
 
 const stats = reactive([
-    { value: 2.0, display: '0', label: 'faster load than Chrome' },
-    { value: 2.1, display: '0', label: 'less memory than Chrome' },
-    { value: 1.8, display: '0', label: 'faster paint than Chrome' }
+    { value: 1.7, display: '0', label: 'faster load than Chrome' },
+    { value: 2.4, display: '0', label: 'less idle memory than Chrome' },
+    { value: 17.3, display: '0', label: 'faster load than Edge' }
 ])
 
 function animateNumbers() {

@@ -36,3 +36,5 @@ theme
 biome.json
 
 .zcode
+
+/benchmark/results
