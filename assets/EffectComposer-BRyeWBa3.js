@@ -1,4 +1,4 @@
-import{Vector2 as o,WebGLRenderTarget as d,HalfFloatType as u,NoBlending as p,Timer as g}from"./three.module-PDSP0dbZ.js";import{ShaderPass as x}from"./ShaderPass-B6XJd4H7.js";import{P as l}from"./Pass-ti8Rru2H.js";const _={name:"CopyShader",uniforms:{tDiffuse:{value:null},opacity:{value:1}},vertexShader:`
+import{Vector2 as o,WebGLRenderTarget as d,HalfFloatType as u,NoBlending as p,Timer as g}from"./three.module-PDSP0dbZ.js";import{ShaderPass as x}from"./ShaderPass-CDQaAmvW.js";import{P as l}from"./Pass-ti8Rru2H.js";const _={name:"CopyShader",uniforms:{tDiffuse:{value:null},opacity:{value:1}},vertexShader:`
 
 		varying vec2 vUv;
 
