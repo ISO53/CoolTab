@@ -45,7 +45,7 @@ const SETTINGS_GROUPS = [
 	[
 		{
 			title: "Background Image",
-			description: "Set a custom image as the new tab background.",
+			description: "Set a custom image as the new wallpaper.",
 			type: "file",
 		},
 		{
@@ -62,7 +62,7 @@ const SETTINGS_GROUPS = [
 		},
 		{
 			title: "Wallpaper Colors",
-			description: "Follow the wallpaper's palette or keep your own colors.",
+			description: "Each daily wallpaper recolors the app from its vibrant colors, or your palette colors stays fixed and wallpaper will match your colors.",
 			type: "dropdown",
 			values: ["Follow wallpaper", "Keep my palette"],
 			get: (s) => s.wallpaperColors,
@@ -75,7 +75,7 @@ const SETTINGS_GROUPS = [
 		},
 		{
 			title: "Image Size",
-			description: "How the background image fills the screen.",
+			description: "How the wallpaper fills the screen.",
 			type: "dropdown",
 			values: ["Auto", "Cover", "Contain"],
 			get: (s) => s.backgroundSize,
@@ -100,7 +100,7 @@ const SETTINGS_GROUPS = [
 			set: (s, value) => s.setSearchEngine(value),
 		},
 		{
-			title: "Open Result In",
+			title: "Open Result In New Tab",
 			description: "Open search results and quick links in a new tab. Turn off to stay in the current tab.",
 			type: "toggle",
 			get: (s) => s.openSearchResultIn,
@@ -108,7 +108,7 @@ const SETTINGS_GROUPS = [
 		},
 		{
 			title: "Search Suggestions",
-			description: "Show suggestions from your history and the search engine while typing.",
+			description: "Show smart suggestions on the search dialog while typing.",
 			type: "toggle",
 			get: (s) => s.searchSuggestions,
 			set: (s, value) => s.setSearchSuggestions(value),
@@ -117,7 +117,7 @@ const SETTINGS_GROUPS = [
 	[
 		{
 			title: "Analog Clock Style",
-			description: "Minimal shows hands only; Classic adds numerals and ticks.",
+			description: "Choose between classic or minimal clock styles.",
 			type: "dropdown",
 			values: ["Minimal", "Classic"],
 			get: (s) => s.analogClockStyle,
