@@ -6,6 +6,7 @@ export const SEARCH_ENGINES = new Map([
     ["Bing", "https://www.bing.com/search?q="],
     ["DuckDuckGo", "https://duckduckgo.com/?q="],
     ["Yahoo", "https://search.yahoo.com/search?p="],
+    ["Brave", "https://search.brave.com/search?q="],
     ["Ecosia", "https://www.ecosia.org/search?q="],
     ["Yandex", "https://yandex.com/search/?text="],
     ["Startpage", "https://www.startpage.com/do/dsearch?query="],

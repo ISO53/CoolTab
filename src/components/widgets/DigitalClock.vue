@@ -1,6 +1,6 @@
 <template>
     <Widget>
-        <div class="outer">
+        <div class="outer" @mouseenter="startSeconds" @mouseleave="stopSeconds">
             <div v-if="settingsStore.timeFormat === '12h' && dayPeriod" class="ampm">
                 {{ dayPeriod }}
             </div>
@@ -31,6 +31,7 @@ export default {
             minute: "",
             second: "",
             dayPeriod: "",
+            secondsActive: false,
         };
     },
 	mounted() {
@@ -39,21 +40,53 @@ export default {
             hour12: true,
         });
         this.updateClock();
-        this.timer = setInterval(this.updateClock, 1000);
+        this.scheduleNextMinute();
     },
     beforeUnmount() {
-        if (this.timer) {
-            clearInterval(this.timer);
-        }
+        this.stopSeconds();
+        clearTimeout(this.minuteTimeout);
+        clearTimeout(this.secondAlignmentTimeout);
     },
     methods: {
+        // Seconds are only rendered in the hover view, so the 1s tick runs
+        // while hovered; otherwise the clock wakes once per minute at :00.
+        startSeconds() {
+            if (this.secondsActive) return;
+            this.secondsActive = true;
+            this.updateClock();
+            clearTimeout(this.secondAlignmentTimeout);
+            this.secondAlignmentTimeout = setTimeout(() => {
+                if (!this.secondsActive) return;
+                // Align the 1s tick to true second boundaries so the display
+                // doesn't drift, then keep ticking
+                this.updateClock();
+                this.timer = setInterval(this.updateClock, 1000);
+            }, 1000 - (Date.now() % 1000));
+        },
+        stopSeconds() {
+            this.secondsActive = false;
+            clearTimeout(this.secondAlignmentTimeout);
+            if (this.timer) {
+                clearInterval(this.timer);
+                this.timer = null;
+            }
+        },
+        scheduleNextMinute() {
+            clearTimeout(this.minuteTimeout);
+            const now = new Date();
+            const msToNextMinute = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds());
+            this.minuteTimeout = setTimeout(() => {
+                this.updateClock();
+                if (!this.secondsActive) this.scheduleNextMinute();
+            }, msToNextMinute);
+        },
         updateClock() {
         	const now = new Date();
             this.second = String(now.getSeconds()).padStart(2, "0");
             this.minute = String(now.getMinutes()).padStart(2, "0");
 			const hours = now.getHours();
 
-			if (this.settingsStore.timeFormat === "12h") {
+            if (this.settingsStore.timeFormat === "12h") {
                 const hour12 = hours % 12 || 12;
                 this.hour = String(hour12).padStart(2, "0");
                 const dayPeriodPart = this.dayPeriodFormatter

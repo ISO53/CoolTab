@@ -33,18 +33,25 @@ export default {
             }, 1000); // Stay visible for 1s
         }, 500); // Wait a bit before showing
 
-        window.addEventListener("mousemove", this.checkProximity);
+        this.windowHeight = window.innerHeight;
+        window.addEventListener("resize", this.onResize, {passive: true});
+        window.addEventListener("mousemove", this.checkProximity, {passive: true});
     },
     beforeUnmount() {
+        window.removeEventListener("resize", this.onResize);
         window.removeEventListener("mousemove", this.checkProximity);
     },
     methods: {
+        onResize() {
+            this.windowHeight = window.innerHeight;
+        },
         checkProximity(event) {
             const thresholdX = 150; // Width of detection area
             const thresholdY = 250; // Height of detection area (from bottom)
-            const windowHeight = window.innerHeight;
+            const inZone = event.clientX < thresholdX && event.clientY > this.windowHeight - thresholdY;
 
-            const inZone = event.clientX < thresholdX && event.clientY > windowHeight - thresholdY;
+            // Same zone as last event: nothing to update, no reactivity churn
+            if (inZone === this.isRevealed) return;
 
             this.isRevealed = inZone;
         },

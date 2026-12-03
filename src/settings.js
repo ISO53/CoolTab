@@ -1,7 +1,6 @@
 import {defineStore} from "pinia";
 import pkg from "../package.json";
 import {getItem, setItem, removeItem} from "./utils/db";
-import {upload} from "@vercel/blob/client";
 import {normalizeUrl, frecencyRank} from "./utils/omnibox";
 
 export const useSettingsStore = defineStore("settings", {
@@ -11,7 +10,7 @@ export const useSettingsStore = defineStore("settings", {
         backgroundSize: localStorage.getItem("background-size") || "Cover",
         searchEngine: localStorage.getItem("search-engine") || "Google",
         openSearchResultIn: getBooleanSetting("open-search-result-in", true),
-        searchSuggestions: localStorage.getItem("search-suggestions") !== "Disabled",
+        searchSuggestions: getBooleanSetting("search-suggestions", true),
         searchHistory: getSearchHistory(),
         currentWeatherInfo: getCurrentWeatherInfo(),
         stock: getStock(),
@@ -48,7 +47,7 @@ export const useSettingsStore = defineStore("settings", {
             // Setting a background manually is a takeover: it turns the daily
             // rotation off (the daily wallpaper never flows through here —
             // it renders straight from its CDN URL per Unsplash guidelines).
-            this.setDailyWallpapers("Disabled");
+            this.setDailyWallpapers(false);
             if (this.backgroundImage?.startsWith("blob:")) {
                 URL.revokeObjectURL(this.backgroundImage);
             }
@@ -103,9 +102,9 @@ export const useSettingsStore = defineStore("settings", {
             this.openSearchResultIn = value;
             storeInLocalStorage("open-search-result-in", value);
         },
-        setSearchSuggestions(choice) {
-            this.searchSuggestions = choice === "Enabled";
-            storeInLocalStorage("search-suggestions", choice);
+        setSearchSuggestions(value) {
+            this.searchSuggestions = value;
+            storeInLocalStorage("search-suggestions", value);
         },
         setSearchHistory(items) {
             this.searchHistory = items;
@@ -387,7 +386,8 @@ export const useSettingsStore = defineStore("settings", {
                 }
 
                 if (blob) {
-                    // Upload to Vercel Blob
+                    // Upload to Vercel Blob (lazy-loaded only when sharing a style)
+                    const {upload} = await import("@vercel/blob/client");
                     const newBlob = await upload(fileName, blob, {
                         access: "public",
                         handleUploadUrl: "https://cool-tab-api.vercel.app/api/upload-image",
@@ -473,19 +473,20 @@ export const useSettingsStore = defineStore("settings", {
 		        widgets: JSON.parse(JSON.stringify(this.widgets)),
 		        widgetAreaColumns: this.widgetAreaColumns,
 		        analogClockStyle: this.analogClockStyle,
+		        quickLinksOrientation: this.quickLinks.orientation,
 		    };
 		},
 		async applyStyleSettings(settings) {
 			// Applying a style is a manual design takeover, same as uploading
 			// an image: the daily rotation hands control back to the user.
-			this.setDailyWallpapers("Disabled");
+			this.setDailyWallpapers(false);
 			if (settings.backgroundImage !== undefined) {
 		        await this.setBackgroundImage(settings.backgroundImage);
 		    }
 		    if (settings.backgroundImageFileName !== undefined)
 		        this.setBackgroundImageFileName(settings.backgroundImageFileName);
 		    if (settings.backgroundSize !== undefined) this.setBackgroundSize(settings.backgroundSize);
-		    // We no longer override searchEngine, openSearchResultIn, quickLinks, stock, todoMaxTasks,
+		    // We no longer override searchEngine, openSearchResultIn, stock, todoMaxTasks,
 		    // todoItems, hourlyWeatherInfo, weeklyWeatherInfo and currentWeatherInfo from styles
 		    if (settings.widgetBackground !== undefined) this.setWidgetBackground(settings.widgetBackground);
 		    if (settings.colors !== undefined) this.setColors(settings.colors);
@@ -493,6 +494,7 @@ export const useSettingsStore = defineStore("settings", {
 		    if (settings.widgets !== undefined) this.setWidgets(settings.widgets);
 		    if (settings.widgetAreaColumns !== undefined) this.setWidgetAreaColumns(settings.widgetAreaColumns);
 		    if (settings.analogClockStyle !== undefined) this.setAnalogClockStyle(settings.analogClockStyle);
+		    if (settings.quickLinksOrientation !== undefined) this.setQuickLinks({...this.quickLinks, orientation: settings.quickLinksOrientation});
 		},
 		setOnboarding(onboarding) {
 			this.onboarding = onboarding;
@@ -662,12 +664,13 @@ function getStock() {
 }
 
 /**
- * @returns {{orientation: String}}
+ * @returns {{orientation: String, grayscale: Boolean}}
  */
 function getQuickLinks() {
     const quickLinks = localStorage.getItem("quick-links");
     const def = {
         orientation: "Horizontal",
+        grayscale: true,
     };
 
     if (quickLinks) {
@@ -676,7 +679,7 @@ function getQuickLinks() {
             delete parsed.images; // Cleanup legacy data
             delete parsed.links; // Links were replaced by topSites
             delete parsed.open_link_in; // Merged into "open-search-result-in"
-            return parsed;
+            return {...def, ...parsed}; // Defaults fill fields added later
         } catch {
             return def;
         }
@@ -987,14 +990,32 @@ function getColorPalette() {
  */
 function getUserStyles() {
     const styles = localStorage.getItem("user-styles");
+    let parsed = [];
     if (styles) {
         try {
-            return JSON.parse(styles);
+            parsed = JSON.parse(styles);
         } catch {
             return [];
         }
     }
-    return [];
+    if (!Array.isArray(parsed)) return [];
+
+    // MIGRATION - backfill quickLinksOrientation onto snapshots saved before the
+    // field existed: resize mirrors the orientation, dimensions are the fallback.
+    let changed = false;
+    for (const style of parsed) {
+        if (!style?.settings || style.settings.quickLinksOrientation) continue;
+        const widget = style.settings.widgets?.find((w) => w?.name === "QuickLinks");
+        if (!widget) continue;
+        if (widget.resize === "vertical" || widget.resize === "horizontal") {
+            style.settings.quickLinksOrientation = widget.resize === "vertical" ? "Vertical" : "Horizontal";
+        } else if (Number.isFinite(widget.width) && Number.isFinite(widget.height)) {
+            style.settings.quickLinksOrientation = widget.height > widget.width ? "Vertical" : "Horizontal";
+        }
+        if (style.settings.quickLinksOrientation) changed = true;
+    }
+    if (changed) storeInLocalStorage("user-styles", JSON.stringify(parsed));
+    return parsed;
 }
 
 /**
@@ -1086,6 +1107,8 @@ function processImage(file) {
         }
         const img = new Image();
         img.onload = () => {
+            URL.revokeObjectURL(img.src);
+
             const screenWidth = window.screen.width * window.devicePixelRatio;
             const screenHeight = window.screen.height * window.devicePixelRatio;
 
@@ -1117,7 +1140,10 @@ function processImage(file) {
                 resolve(file);
             }
         };
-        img.onerror = () => resolve(file);
+        img.onerror = () => {
+            URL.revokeObjectURL(img.src);
+            resolve(file);
+        };
         img.src = URL.createObjectURL(file);
     });
 }

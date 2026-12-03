@@ -44,7 +44,6 @@ export default {
                         position: "relative",
                         border: "none",
                         overflow: "hidden",
-                        willChange: "transform",
                         isolation: "isolate",
                         backdropFilter: "blur(18px) saturate(1.4) brightness(1.05)",
                         webkitBackdropFilter: "blur(18px) saturate(1.4) brightness(1.05)",

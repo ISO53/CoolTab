@@ -1,19 +1,17 @@
 <template>
     <Widget>
-        <div class="location-widget">
+        <div class="location-widget" ref="widgetWrap">
             <!-- Location Info -->
             <div class="location-info">
                 <p class="city-info">{{ city }}</p>
-		        <p>{{ lat }}° {{ lon }}°</p>
-           		<p>{{ Number(lat) >= 0 ? "Northern" : "Southern" }} Hemisphere</p>
+                <p>{{ lat }}° {{ lon }}°</p>
+                <p>{{ Number(lat) >= 0 ? "Northern" : "Southern" }} Hemisphere</p>
                 <p>IPv4: {{ ip }}</p>
             </div>
 
-            <!-- Globe -->
-            <div class="globe-container" ref="globeWrap">
-                <canvas ref="globeCanvas" class="globe-canvas"></canvas>
-                <div v-if="lat && lon" class="pulsing-marker"></div>
-            </div>
+            <!-- Static 2D Canvas 3D Globe -->
+            <canvas ref="globeCanvas" class="globe-canvas"></canvas>
+            <div v-if="hasCoords && markerPos.visible" class="location-marker" :style="markerStyle"></div>
         </div>
     </Widget>
 </template>
@@ -21,7 +19,7 @@
 <script>
 import Widget from "./Widget.vue";
 import { useSettingsStore } from "@/settings";
-import createGlobe from "cobe";
+import { renderGlobe, parseColorRgb } from "@/utils/globeRenderer";
 
 export default {
     name: "Location",
@@ -34,10 +32,11 @@ export default {
     },
     data() {
         return {
-            globeInstance: null,
-            phi: 0,
             resizeObserver: null,
-            animationFrameId: null,
+            resizeTimeout: null,
+            lastWidth: 0,
+            lastHeight: 0,
+            markerPos: { x: 0.55, y: 0.70, visible: false },
         };
     },
     computed: {
@@ -53,163 +52,93 @@ export default {
         lon() {
             return this.settingsStore.location?.lon;
         },
-		globeColor() {
-			// Parse the theme color into an [r, g, b] array, normalized to 0–1 for cobe
-            return this.hexToRgbArray(this.settingsStore.colors.color_secondary_text);
+        hasCoords() {
+            return this.lat !== null && this.lat !== undefined && this.lon !== null && this.lon !== undefined;
         },
-        markerColor() {
-            // Marker uses the primary text color
-            return this.hexToRgbArray(this.settingsStore.colors.color_primary_text);
+        globeRgb() {
+            return parseColorRgb(this.settingsStore.colors.color_secondary_text);
+        },
+        isDark() {
+            return (this.settingsStore.colorPalette?.theme || "Dark").toLowerCase() !== "light";
+        },
+        markerStyle() {
+            return {
+                left: `${(this.markerPos.x * 100).toFixed(2)}%`,
+                top: `${(this.markerPos.y * 100).toFixed(2)}%`,
+            };
         },
     },
     watch: {
-        "settingsStore.colors": {
-            handler() {
-                this.rebuildGlobe();
-            },
-            deep: true,
+        globeRgb() {
+            this.drawGlobe();
+        },
+        isDark() {
+            this.drawGlobe();
+        },
+        lat() {
+            this.drawGlobe();
+        },
+        lon() {
+            this.drawGlobe();
         },
     },
     mounted() {
-        this.fetchIP().then(() => {
-            this.$nextTick(() => {
-                this.initGlobe();
-                this.setupResizeObserver();
-            });
-        });
+        // ResizeObserver fires immediately on attach with the laid-out size,
+        // avoiding a duplicate initial draw and forced offsetWidth reflows.
+        this.setupResizeObserver();
+        this.fetchIP();
     },
     beforeUnmount() {
-        if (this.animationFrameId) {
-            cancelAnimationFrame(this.animationFrameId);
-        }
-        if (this.globeInstance) {
-            this.globeInstance.destroy();
+        if (this.resizeTimeout) {
+            clearTimeout(this.resizeTimeout);
+            this.resizeTimeout = null;
         }
         if (this.resizeObserver) {
             this.resizeObserver.disconnect();
+            this.resizeObserver = null;
         }
     },
     methods: {
-        hexToRgbArray(colorStr) {
-            if (!colorStr) return [0.5, 0.5, 0.5];
-            const str = colorStr.trim().toLowerCase();
-            if (str.startsWith("rgb")) {
-                const matches = str.match(/\d+/g);
-                if (matches && matches.length >= 3) {
-                    return [
-                        parseInt(matches[0], 10) / 255,
-                        parseInt(matches[1], 10) / 255,
-                        parseInt(matches[2], 10) / 255
-                    ];
-                }
-            } else {
-                // Remove leading # if present
-                const hex = str.startsWith("#") ? str.slice(1) : str;
-                if (hex.length === 3) {
-                    const r = parseInt(hex[0] + hex[0], 16) / 255;
-                    const g = parseInt(hex[1] + hex[1], 16) / 255;
-                    const b = parseInt(hex[2] + hex[2], 16) / 255;
-                    return [r, g, b];
-                } else if (hex.length === 6) {
-                    const r = parseInt(hex.slice(0, 2), 16) / 255;
-                    const g = parseInt(hex.slice(2, 4), 16) / 255;
-                    const b = parseInt(hex.slice(4, 6), 16) / 255;
-                    return [r, g, b];
-                }
-            }
-            return [0.5, 0.5, 0.5];
-        },
-
-        getCanvasSize() {
-            const wrap = this.$refs.globeWrap;
-            if (!wrap) return 300;
-            return Math.min(wrap.offsetWidth, wrap.offsetHeight);
-        },
-
-        initGlobe() {
+        drawGlobe() {
             const canvas = this.$refs.globeCanvas;
-            if (!canvas) return;
+            if (!canvas || this.lastWidth <= 0 || this.lastHeight <= 0) return;
 
-            const size = this.getCanvasSize();
-            if (size <= 0) return;
-            const dpr = Math.min(window.devicePixelRatio, 2);
-
-            const c = this.globeColor;
-            const mc = this.markerColor;
-            const baseColor = c;
-            const glowColor = [c[0] * 0.8, c[1] * 0.8, c[2] * 0.8];
-
-            const isDark = this.settingsStore.colorPalette?.theme !== "light";
-
-            const markers = [{ location: [this.lat, this.lon], size: 0.01, id: "marker" }];
-            this.calculatePOV();
-
-            this.globeInstance = createGlobe(canvas, {
-                devicePixelRatio: dpr,
-                width: size,
-				height: size,
-                scale: 1,
-                phi: this.phi,
-                theta: this.theta,
-                dark: isDark ? 1 : 0,
-                diffuse: 1.2,
-                mapSamples: 16000,
-                mapBrightness: 8,
-                baseColor: baseColor,
-                markerColor: mc,
-                glowColor: glowColor,
-				markers: markers,
-                markerElevation: 0,
-            });
-
-            // Start the manual animation loop
-            const updatePhi = () => {
-                if (!this.globeInstance) return;
-                this.phi += 0.0004;
-                this.globeInstance.update({ phi: this.phi });
-                this.animationFrameId = requestAnimationFrame(updatePhi);
-            };
-            this.animationFrameId = requestAnimationFrame(updatePhi);
-        },
-
-        calculatePOV() {
-            if (this.lat === null || this.lon === null) return;
-
-            // From Latitude/Longitude to 3D (based on docs)
-            const latRad = this.lat * Math.PI / 180;
-            const lonRad = (this.lon * Math.PI / 180) - Math.PI;
-
-            // -0.5 because only the top-left corner of the globe is visible
-            const x = -Math.cos(latRad) * Math.cos(lonRad) - 0.5;
-            const y = Math.sin(latRad) - 0.5;
-            const z = Math.cos(latRad) * Math.sin(lonRad);
-
-            // Calculate phi and theta to face this 3D point (x, y, z)
-            // This makes the point (0, 0, 1) in the rotated coordinate system
-            this.phi = Math.atan2(-x, z);
-            this.theta = Math.asin(y);
-        },
-
-        rebuildGlobe() {
-            if (this.animationFrameId) {
-                cancelAnimationFrame(this.animationFrameId);
-                this.animationFrameId = null;
-            }
-            if (this.globeInstance) {
-                this.globeInstance.destroy();
-                this.globeInstance = null;
-            }
-            this.$nextTick(() => {
-                this.initGlobe();
+            this.markerPos = renderGlobe(canvas, {
+                width: this.lastWidth,
+                height: this.lastHeight,
+                dpr: window.devicePixelRatio || 1,
+                lat: this.lat,
+                lon: this.lon,
+                rgb: this.globeRgb,
+                isDark: this.isDark,
             });
         },
 
         setupResizeObserver() {
-            const wrap = this.$refs.globeWrap;
+            const wrap = this.$refs.widgetWrap;
             if (!wrap) return;
 
-            this.resizeObserver = new ResizeObserver(() => {
-                this.rebuildGlobe();
+            this.resizeObserver = new ResizeObserver((entries) => {
+                const entry = entries[entries.length - 1];
+                if (!entry) return;
+
+                const width = Math.round(entry.contentRect.width);
+                const height = Math.round(entry.contentRect.height);
+                if (width <= 0 || height <= 0) return;
+                if (width === this.lastWidth && height === this.lastHeight) return;
+
+                const isFirstDraw = this.lastWidth === 0;
+                this.lastWidth = width;
+                this.lastHeight = height;
+
+                if (isFirstDraw) {
+                    this.drawGlobe();
+                } else {
+                    if (this.resizeTimeout) clearTimeout(this.resizeTimeout);
+                    this.resizeTimeout = setTimeout(() => {
+                        this.drawGlobe();
+                    }, 120);
+                }
             });
             this.resizeObserver.observe(wrap);
         },
@@ -220,7 +149,7 @@ export default {
             const lastUpdated = this.settingsStore.location?.lastUpdated;
 
             if (lastUpdated && now - lastUpdated < cacheTime) {
-                return; // Use cached data
+                return;
             }
 
             try {
@@ -228,7 +157,7 @@ export default {
                 const data = await res.json();
                 this.settingsStore.setLocation({
                     ...data,
-                    lastUpdated: now
+                    lastUpdated: now,
                 });
             } catch (e) {
                 console.error("Failed to fetch location info:", e);
@@ -266,59 +195,57 @@ export default {
     font-family: Satoshi-Black;
 }
 
-.globe-container {
-    position: absolute;
-    bottom: -80cqw;
-    right: -55cqw;
-    width: 170cqw;
-    height: 170cqw;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
 .globe-canvas {
-	opacity: 50%;
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+    opacity: 0.82;
+    z-index: 1;
+    pointer-events: none;
 }
 
-.pulsing-marker {
+.location-marker {
     position: absolute;
-    position-anchor: --cobe-marker;
-    top: anchor(center);
-    left: anchor(center);
     width: 3cqw;
     height: 3cqw;
-    background-color: v-bind('settingsStore.colors.color_primary_text');
+    background-color: var(--color-primary-text);
     border-radius: 50%;
     transform: translate(-50%, -50%);
     pointer-events: none;
     z-index: 2;
-    opacity: var(--cobe-visible-marker, 0);
-    transition: opacity 200ms ease;
+    box-shadow:
+        0 0 0 2cqw color-mix(in srgb, var(--color-primary-text), transparent 78%),
+        0 0 6px color-mix(in srgb, var(--color-primary-text), transparent 45%);
 }
 
-.pulsing-marker::after {
-    content: '';
+.location-marker::after {
+    content: "";
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    top: 50%;
+    left: 50%;
+    width: 11cqw;
+    height: 11cqw;
     background-color: inherit;
     border-radius: 50%;
-    animation: pulse 2s infinite;
+    transform: translate3d(-50%, -50%, 0) scale(0.28);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Only animate the pulse ring on hover so idle GPU usage stays at 0% */
+.location-widget:hover .location-marker::after {
+    will-change: transform, opacity;
+    animation: pulse 1.8s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
 }
 
 @keyframes pulse {
     0% {
-        transform: scale(1);
-        opacity: 0.8;
+        transform: translate3d(-50%, -50%, 0) scale(0.28);
+        opacity: 0.7;
     }
     100% {
-        transform: scale(3);
+        transform: translate3d(-50%, -50%, 0) scale(1);
         opacity: 0;
     }
 }

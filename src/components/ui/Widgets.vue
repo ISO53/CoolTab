@@ -1,212 +1,204 @@
 <template>
-	<h2 class="page-title">Widgets</h2>
-	<div class="widget-grid">
-		<div
-			v-for="(widget, index) in settingsStore.widgets"
-			:key="index"
-			class="widget-card"
-			:class="{
-				active: widget.selected,
-				inactive: !widget.selected,
-			}"
-			@click="setWidgetSelected(widget, !widget.selected)"
-		>
-			<div v-if="widget.selected" class="card-indicator">
-				<Icon name="check-circle" />
-			</div>
-			<div class="preview-container">
-				<div class="preview-wrapper">
-					<component :is="widget.name" class="widget-preview" />
+	<div class="widgets">
+		<h2 class="page-title">Widgets</h2>
+
+		<section v-for="(group, groupIndex) in widgetGroups" :key="groupIndex" class="widgets-group">
+			<div v-for="row in group" :key="row.name" class="widget-row">
+				<div class="widget-info">
+					<h3>{{ row.title }}</h3>
+					<p v-if="row.description">{{ row.description }}</p>
+				</div>
+
+				<div class="widget-control">
+					<Toggle
+						:model-value="isWidgetSelected(row.name)"
+						:on-select="(value) => setWidgetSelected(row.name, value)"
+					/>
 				</div>
 			</div>
-			<div class="widget-info">
-				<span class="widget-name">{{
-					formatWidgetName(widget.name)
-				}}</span>
-			</div>
-		</div>
+		</section>
 	</div>
 </template>
 
 <script>
-import SearchBar from "@/components/widgets/SearchBar.vue";
-import Calendar from "@/components/widgets/Calendar.vue";
-import AnalogClock from "@/components/widgets/AnalogClock.vue";
-import DigitalClock from "@/components/widgets/DigitalClock.vue";
-import DailyWeatherForecast from "@/components/widgets/DailyWeatherForecast.vue";
-import Stock from "@/components/widgets/Stock.vue";
-import LargeStock from "@/components/widgets/LargeStock.vue";
-import QuickLinks from "@/components/widgets/QuickLinks.vue";
-import WeeklyWeatherForecast from "@/components/widgets/WeeklyWeatherForecast.vue";
-import TodoList from "@/components/widgets/TodoList.vue";
-import HourlyWeatherForecast from "@/components/widgets/HourlyWeatherForecast.vue";
-import MonthlyCalendar from "@/components/widgets/MonthlyCalendar.vue";
-import {defineAsyncComponent} from "vue";
-
+import Toggle from "./Toggle.vue";
 import {useSettingsStore} from "@/settings";
 
-// Location widget is lazy loaded because it loads cobe library, a WebGL-based 3D globe library that
-// should not be loaded to RAM if the user doesn't use the widget.
-const Location = defineAsyncComponent(() => import("../widgets/Location.vue"));
+// Related widgets grouped into cards, matching the Settings tab layout.
+const WIDGET_GROUPS = [
+	[
+		{
+			name: "SearchBar",
+			title: "Search Bar",
+			description: "Search the web or jump directly to recent sites and history.",
+		},
+		{
+			name: "QuickLinks",
+			title: "Quick Links",
+			description: "Quick-access shortcut tiles for your most visited websites.",
+		},
+		{
+			name: "TodoList",
+			title: "Todo List",
+			description: "Keep track of your daily tasks right on your new tab.",
+		},
+	],
+	[
+		{
+			name: "AnalogClock",
+			title: "Analog Clock",
+			description: "Classic round clock face with Minimal and Classic styles.",
+		},
+		{
+			name: "DigitalClock",
+			title: "Digital Clock",
+			description: "Large digital clock; hover to reveal seconds.",
+		},
+		{
+			name: "Calendar",
+			title: "Calendar",
+			description: "Compact today card; hover to see the full date.",
+		},
+		{
+			name: "MonthlyCalendar",
+			title: "Monthly Calendar",
+			description: "Full-month calendar grid with previous and next month navigation.",
+		},
+	],
+	[
+		{
+			name: "DailyWeatherForecast",
+			title: "Daily Weather Forecast",
+			description: "Current temperature with a live sunrise and sunset sun arc.",
+		},
+		{
+			name: "HourlyWeatherForecast",
+			title: "Hourly Weather Forecast",
+			description: "Interactive graph of upcoming temperature, rain, and wind.",
+		},
+		{
+			name: "WeeklyWeatherForecast",
+			title: "Weekly Weather Forecast",
+			description: "Current conditions paired with a 7-day weather outlook.",
+		},
+	],
+	[
+		{
+			name: "Stock",
+			title: "Stock",
+			description: "Compact live ticker card cycling through your selected stocks.",
+		},
+		{
+			name: "LargeStock",
+			title: "Large Stock",
+			description: "Interactive stock chart with 1D to MAX timeframes and hover prices.",
+		},
+	],
+	[
+		{
+			name: "Location",
+			title: "Location",
+			description: "Displays your city, coordinates, IP address, and a 3D dotted globe.",
+		},
+	],
+];
 
 export default {
 	name: "Widgets",
 	components: {
-		SearchBar,
-		Calendar,
-		AnalogClock,
-		DigitalClock,
-		DailyWeatherForecast,
-		Stock,
-		LargeStock,
-		QuickLinks,
-		WeeklyWeatherForecast,
-		TodoList,
-		HourlyWeatherForecast,
-		MonthlyCalendar,
-		Location,
+		Toggle,
 	},
-	data() {
-		return {
-			settingsStore: useSettingsStore(),
-		};
+	setup() {
+		const settingsStore = useSettingsStore();
+		return {settingsStore};
+	},
+	computed: {
+		widgetMap() {
+			return new Map(this.settingsStore.widgets.map((w) => [w.name, w]));
+		},
+		widgetGroups() {
+			const known = new Set();
+			const groups = WIDGET_GROUPS.map((group) =>
+				group.filter((row) => {
+					if (!this.widgetMap.has(row.name)) return false;
+					known.add(row.name);
+					return true;
+				}),
+			).filter((group) => group.length > 0);
+
+			// Fallback so any newly added store widget still appears automatically
+			const extra = this.settingsStore.widgets
+				.filter((w) => !known.has(w.name))
+				.map((w) => ({
+					name: w.name,
+					title: w.name.replace(/([A-Z])/g, " $1").trim(),
+					description: "",
+				}));
+			if (extra.length) groups.push(extra);
+
+			return groups;
+		},
 	},
 	methods: {
-		setWidgetSelected(widget, isSelected) {
-            widget.selected = isSelected;
-            this.settingsStore.setWidgets(this.settingsStore.widgets);
-        },
-        formatWidgetName(name) {
-            return name.replace(/([A-Z])/g, " $1").trim();
-        },
+		isWidgetSelected(name) {
+			return Boolean(this.widgetMap.get(name)?.selected);
+		},
+		setWidgetSelected(name, isSelected) {
+			const widget = this.widgetMap.get(name);
+			if (!widget) return;
+			widget.selected = isSelected;
+			this.settingsStore.setWidgets(this.settingsStore.widgets);
+		},
 	},
 };
 </script>
 
 <style scoped>
-.widget-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    padding: 4px 0;
+.widgets {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 
-.widget-preview:has(.quick-links.horizontal) {
-	height: 10cqh;
-	width: 50cqw;
+.widgets-group {
+	display: flex;
+	flex-direction: column;
+	background-color: var(--color-secondary-background);
+	border: 1px solid var(--color-border-line);
+	border-radius: 12px;
+	padding: 0 16px;
 }
 
-.widget-preview:has(.quick-links.vertical) {
-	height: 50cqh;
-	width: 10cqh;
+.widget-row {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 16px;
+	align-items: center;
+	padding: 12px 0;
 }
 
-.widget-preview:has(.search-bar) {
-	height: 10cqh;
-	width: 50cqw;
+.widget-row + .widget-row {
+	/* Bleed past the group's 16px side padding so the divider is full width */
+	margin: 0 -16px;
+	padding: 12px 16px;
+	border-top: 1px solid var(--color-border-line);
 }
 
-.widget-card {
-    background-color: var(--color-secondary-background);
-    border: 1.5px solid var(--color-border-line);
-    border-radius: 14px;
-    overflow: hidden;
-    cursor: pointer;
-    transition: all 200ms ease;
-    display: flex;
-    flex-direction: column;
-    position: relative;
+.widget-info h3 {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: bold;
+	color: var(--color-primary-text);
 }
 
-.widget-card:hover {
-    border-color: var(--color-tertiary-text);
+.widget-info p {
+	margin: 2px 0 0 0;
+	font-size: 0.9rem;
+	color: var(--color-tertiary-text);
 }
 
-.widget-card.active {
-    border-color: var(--color-primary-text);
-    background-color: color-mix(in srgb, var(--color-secondary-background), var(--color-primary-text) 3%);
-}
-
-.widget-card.inactive {
-    opacity: 0.7;
-}
-
-.widget-card.inactive:hover {
-    opacity: 1;
-}
-
-.widget-card:hover .preview-wrapper {
-    transform: scale(0.33);
-}
-
-.widget-card:hover .widget-name,
-.widget-card.active .widget-name {
-    color: var(--color-primary-text);
-}
-
-.card-indicator {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    z-index: 10;
-    color: var(--color-primary-text);
-    background-color: var(--color-primary-background);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
-}
-
-.card-indicator svg {
-    width: 1.1rem;
-    height: 1.1rem;
-}
-
-.preview-container {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    background-color: var(--color-primary-background);
-    background-image: radial-gradient(circle at 2px 2px, var(--color-border-line) 1px, transparent 0);
-    background-size: 16px 16px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-bottom: 1.5px solid var(--color-border-line);
-    position: relative;
-}
-
-:deep(.preview-container .widget) {
-    background: color-mix(in srgb, var(--color-secondary-background), transparent 80%) !important;
-    backdrop-filter: blur(20px) !important;
-    border: 1px solid var(--color-border-line) !important;
-}
-
-.preview-wrapper {
-    width: 600px;
-    height: 400px;
-    transform: scale(0.3);
-    transform-origin: center;
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 200ms ease;
-}
-
-.widget-info {
-    padding: 12px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.widget-name {
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.05rem;
-    color: var(--color-secondary-text);
-    transition: color 200ms ease;
+.widget-control {
+	display: flex;
+	justify-content: flex-end;
 }
 </style>

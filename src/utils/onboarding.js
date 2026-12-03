@@ -112,13 +112,15 @@ export function onboarding() {
 				},
 				onHighlightStarted: () => {
 					const slide = document.querySelector(".slide");
-					if (slide && slide.style.display === "none") {
-						slide.style.transition = "none";
+					if (!slide || slide.style.display === "none") {
+						if (slide) slide.style.transition = "none";
 						const btn = document.querySelector("#Buttons button:nth-child(2)");
 						if (btn) btn.click();
-						setTimeout(() => {
-							slide.style.transition = "";
-						}, 250);
+						if (slide) {
+							setTimeout(() => {
+								slide.style.transition = "";
+							}, 250);
+						}
 					}
 				},
 				onHighlighted: () => {
@@ -133,7 +135,7 @@ export function onboarding() {
 				element: ".tabs-layout",
 				popover: {
 					title: "Personal Styles",
-					description: "A style is a saved snapshot of all your settings, including background image, layout columns, colors, and widgets. You can manage your personal styles here.",
+					description: "A style is a saved snapshot of all your settings, including background image, layout columns, colors, and widgets. You can manage your personal styles here, and share any of them with the community from its card's menu.",
 					side: "right",
 					align: "center",
 				},
@@ -156,16 +158,22 @@ export function onboarding() {
 				},
 			},
 			{
-				element: ".select-button",
+				element: ".styles-tabs",
 				popover: {
 					title: "Community Styles",
 					description: "Use this filter to switch between your own styles and CoolTab community styles. Any community style can be saved to your collection or applied instantly.",
-					side: "top",
+					side: "bottom",
 					align: "center",
 				},
 				onHighlighted: () => {
 					const tab = document.querySelector(".rail-btn:nth-child(2)");
 					if (tab) tab.click();
+					// Switch the filter to Community so users see the grid the
+					// step is describing
+					setTimeout(() => {
+						const community = document.querySelector(".styles-tab:nth-child(2)");
+						if (community) community.click();
+					}, 50);
 				},
 			},
 			{

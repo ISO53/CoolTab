@@ -3,7 +3,15 @@
         <div class="weekly-weather-forecast">
             <div class="curr">
                 <div class="curr-info">
-                    <Svg :class_name="weather.curr?.img || ''"></Svg>
+                    <svg
+                        v-if="weatherPaths(weather.curr?.img)"
+                        class="weather-icon"
+                        viewBox="0 0 16 16"
+                        fill="currentColor"
+                        aria-hidden="true"
+                    >
+                        <path v-for="(d, pIdx) in weatherPaths(weather.curr?.img)" :key="pIdx" :d="d" />
+                    </svg>
                     <h1>{{ (isFahrenheit ? weather.curr?.temperature_f : weather.curr?.temperature_c) + "°" }}</h1>
                     <div class="high-low">
                         <h5>{{ "H " + (isFahrenheit ? weather.curr?.high_f : weather.curr?.high_c) + "°" }}</h5>
@@ -18,7 +26,15 @@
             <div class="forecast">
                 <div class="day" v-for="(item, index) in weather.week" :key="index">
                     <h1>{{ item.date ? days[new Date(item.date).getDay()] : '' }}</h1>
-                    <Svg :class_name="item.img || ''"></Svg>
+                    <svg
+                        v-if="weatherPaths(item.img)"
+                        class="weather-icon"
+                        viewBox="0 0 16 16"
+                        fill="currentColor"
+                        aria-hidden="true"
+                    >
+                        <path v-for="(d, pIdx) in weatherPaths(item.img)" :key="pIdx" :d="d" />
+                    </svg>
                     <h2>{{ (isFahrenheit ? item.high_f : item.high_c) + "°" }}</h2>
                     <h2>{{ (isFahrenheit ? item.low_f : item.low_c) + "°" }}</h2>
                 </div>
@@ -29,6 +45,7 @@
 
 <script>
 import {useSettingsStore} from "@/settings";
+import {getWeatherIconPaths} from "@/utils/weatherIcons";
 import Widget from "./Widget.vue";
 
 export default {
@@ -56,6 +73,9 @@ export default {
         this.getWeeklyWeatherInfo();
     },
     methods: {
+        weatherPaths(code) {
+            return getWeatherIconPaths(code);
+        },
         async getWeeklyWeatherInfo() {
             if (this.settingsStore.weeklyWeatherInfo?.lastUpdated) {
                 // compare this.settingsStore.weeklyWeatherInfo.lastUpdated with current time and check if 3 hours passed
@@ -117,8 +137,17 @@ export default {
     column-gap: 20cqh;
 }
 
-.curr-info > i {
-    font-size: 100cqh;
+.weather-icon {
+    user-select: none;
+    flex-shrink: 0;
+    aspect-ratio: 1 / 1;
+    color: var(--color-secondary-text);
+    display: block;
+}
+
+.curr-info > .weather-icon {
+    width: 100cqh;
+    height: 100cqh;
 }
 
 .curr-info > h1 {
@@ -167,8 +196,9 @@ export default {
     line-height: 5cqh;
 }
 
-.day > i {
-    font-size: 10cqh;
+.day > .weather-icon {
+    width: 10cqh;
+    height: 10cqh;
 }
 
 .forecast {

@@ -1,8 +1,8 @@
 <template>
     <div
         class="quick-links"
-        :class="settingsStore.quickLinks.orientation === 'Vertical' ? 'vertical' : 'horizontal'"
-            :style="{ '--n': count, '--gap': GAP }"
+        :class="[settingsStore.quickLinks.orientation === 'Vertical' ? 'vertical' : 'horizontal', {grayscale: settingsStore.quickLinks.grayscale}]"
+        :style="{ '--gap': GAP }"
     >
         <a
             v-for="site in visibleSites"
@@ -70,22 +70,21 @@ export default {
     async mounted() {
         this.sites = await getTopSites();
     },
-    beforeUnmount() {
-        // Revoke all favicon object URLs to free memory
-        Object.values(this.faviconSrcs).forEach((url) => {
-            if (url?.startsWith("blob:")) {
-                URL.revokeObjectURL(url);
-            }
-        });
-    },
     methods: {
-        async loadFavicons() {
-            for (const site of this.visibleSites) {
-                if (site.url in this.faviconSrcs) continue;
+        loadFavicons() {
+            const pending = this.visibleSites.filter((site) => !(site.url in this.faviconSrcs));
+            if (!pending.length) return;
+
+            for (const site of pending) {
                 // Placeholder while resolving; null means "no favicon"
                 this.faviconSrcs[site.url] = null;
-                this.faviconSrcs[site.url] = await getFavicon(site.url);
             }
+
+            Promise.all(
+                pending.map(async (site) => {
+                    this.faviconSrcs[site.url] = await getFavicon(site.url);
+                }),
+            );
         },
     },
 };
@@ -108,7 +107,7 @@ export default {
 	height: 100%;
     display: flex;
     container-type: size;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
 }
 
@@ -116,10 +115,9 @@ export default {
     flex-direction: column;
 }
 
-/* Slots fund their share of the gaps: flex gap on the container itself can't use container units. */
 .vertical a {
     width: 100%;
-    height: calc((100cqh - (var(--n) - 1) * var(--gap) * 100cqw) / var(--n));
+    height: 100cqw;
     margin-bottom: calc(var(--gap) * 100cqw);
     justify-content: center;
 }
@@ -138,7 +136,7 @@ export default {
 }
 
 .horizontal a {
-    width: calc((100cqw - (var(--n) - 1) * var(--gap) * 100cqh) / var(--n));
+    width: 100cqh;
     height: 100%;
     margin-right: calc(var(--gap) * 100cqh);
     justify-content: center;
@@ -166,10 +164,13 @@ export default {
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: 50%;
+}
+
+.grayscale .link {
     filter: grayscale(100%);
 }
 
-.link:hover {
+.grayscale .link:hover {
     filter: grayscale(0%);
 }
 

@@ -45,7 +45,8 @@ export default {
     height: 20px;
     border-radius: 50%;
     background-color: var(--color-tertiary-background);
-    transition: left 150ms ease;
+    /* Compositor-friendly: animating transform skips layout and paint */
+    transition: transform 150ms ease;
 }
 
 .toggle.on {
@@ -54,7 +55,7 @@ export default {
 }
 
 .toggle.on .knob {
-    left: calc(100% - 23px);
+    transform: translateX(24px);
     background-color: var(--color-secondary-text);
 }
 </style>

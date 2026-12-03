@@ -1,6 +1,10 @@
 <template>
     <Widget>
-        <div class="large-stock" @mouseenter="pauseTickerCycle" @mouseleave="resumeTickerCycle">
+        <div
+            class="large-stock"
+            @mouseenter="pauseTickerCycle"
+            @mouseleave="resumeTickerCycle"
+        >
             <div class="large-stock-header">
                 <div class="stock-info">
                     <div v-if="currentData">
@@ -96,6 +100,7 @@
                         class="plot-hit-area"
                         @mousemove="onGraphHover"
                         @mouseleave="clearHover"
+                        @click="advanceTicker"
                     />
                 </svg>
 
@@ -123,7 +128,7 @@
 <script>
 import Widget from "./Widget.vue";
 import {useSettingsStore} from "@/settings";
-import { YAHOO_QUERY1_BASE, fetchYahoo } from "@/utils/api";
+import {getStockChart, diffPercent} from "@/utils/stockCache";
 import {formatEpochDateTime, formatEpochTime} from "@/utils/time";
 
 const RANGE_OPTIONS = [
@@ -167,6 +172,10 @@ export default {
             fetchIntervalId: null,
             rangeOptions: RANGE_OPTIONS,
             hoverIndex: null,
+            formatters: {},
+            hoverRect: null,
+            isPausedByHover: false,
+            selectedTickerOverride: false,
         };
     },
     computed: {
@@ -204,7 +213,7 @@ export default {
                 return this.hoverPriceDisplay;
             }
             if (!this.currentData) return "$0.00";
-            return this.formatPrice(this.currentData.meta.regularMarketPrice);
+            return this.getFormatter(this.currentData?.meta?.currency).format(this.currentData.meta.regularMarketPrice);
         },
         chartLayout() {
             const plotWidth = 100 - CHART_MARGIN.left - CHART_MARGIN.right;
@@ -280,22 +289,11 @@ export default {
         },
         hoverPriceDisplay() {
             if (!this.hoverPoint) return "";
-            return this.formatPrice(this.hoverPoint.price);
+            return this.getFormatter(this.currentData?.meta?.currency).format(this.hoverPoint.price);
         },
         hoverDateDisplay() {
             if (!this.hoverPoint?.timestamp) return "";
             return this.formatHoverDate(this.hoverPoint.timestamp);
-        },
-        pauseTickerCycle() {
-            if (this.intervalId) {
-                clearInterval(this.intervalId);
-                this.intervalId = null;
-            }
-        },
-        resumeTickerCycle() {
-            if (!this.intervalId) {
-                this.intervalId = setInterval(this.setSelected, 8000);
-            }
         },
     },
     watch: {
@@ -309,19 +307,35 @@ export default {
         currentData() {
             this.clearHover();
         },
+        "settingsStore.stock.tickers"() {
+            this.fetchAllStockInfo();
+        },
     },
     mounted() {
         this.fetchAllStockInfo();
         this.fetchIntervalId = setInterval(this.fetchAllStockInfo, 60000);
         this.intervalId = setInterval(this.setSelected, 8000);
+        document.addEventListener("visibilitychange", this.handleVisibilityChange);
     },
     unmounted() {
         if (this.intervalId) clearInterval(this.intervalId);
         if (this.fetchIntervalId) clearInterval(this.fetchIntervalId);
+        document.removeEventListener("visibilitychange", this.handleVisibilityChange);
     },
     methods: {
         cacheKey(ticker) {
             return `${ticker}:${this.selectedRange}`;
+        },
+        // NumberFormat construction is expensive; cache one per currency
+        getFormatter(currency) {
+            const code = currency || "USD";
+            if (!this.formatters[code]) {
+                this.formatters[code] = new Intl.NumberFormat("en-US", {
+                    style: "currency",
+                    currency: code,
+                });
+            }
+            return this.formatters[code];
         },
         placeholderSeries() {
             const { left, top } = CHART_MARGIN;
@@ -335,12 +349,6 @@ export default {
                 x: left + (index / (TARGET_POINTS - 1)) * plotWidth,
                 y,
             }));
-        },
-        formatPrice(price) {
-            return new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: this.currentData?.meta?.currency || "USD",
-            }).format(price);
         },
         formatAxisDate(timestamp) {
             const date = new Date(timestamp * 1000);
@@ -367,7 +375,9 @@ export default {
             const svg = this.$refs.chartSvg;
             if (!svg || this.chartSeries.length < 2) return;
 
-            const rect = svg.getBoundingClientRect();
+            // Rect is cached on mouseenter and only invalidated on resize/scroll;
+            // reading it on every mousemove forces layout each pixel of travel
+            const rect = this.hoverRect || svg.getBoundingClientRect();
             const plotLeft = (CHART_MARGIN.left / 100) * rect.width;
             const plotWidth = (this.chartLayout.plotWidth / 100) * rect.width;
             const relativeX = event.clientX - rect.left - plotLeft;
@@ -380,68 +390,71 @@ export default {
             const ratio = relativeX / plotWidth;
             this.hoverIndex = Math.round(ratio * (this.chartSeries.length - 1));
         },
+        cacheHoverRect() {
+            const svg = this.$refs.chartSvg;
+            this.hoverRect = svg ? svg.getBoundingClientRect() : null;
+        },
         clearHover() {
             this.hoverIndex = null;
         },
+        pauseTickerCycle() {
+            this.cacheHoverRect();
+            this.isPausedByHover = true;
+            if (this.intervalId) {
+                clearInterval(this.intervalId);
+                this.intervalId = null;
+            }
+        },
+        resumeTickerCycle() {
+            this.hoverRect = null;
+            this.isPausedByHover = false;
+            this.selectedTickerOverride = false;
+            if (!this.intervalId) {
+                this.intervalId = setInterval(this.setSelected, 8000);
+            }
+        },
+        // Manual skip when clicking the chart: jump to the next ticker and
+        // hold it; the normal cycle resumes when the mouse leaves
+        advanceTicker() {
+            this.selectedTickerOverride = true;
+            this.setSelected();
+        },
         async fetchAllStockInfo() {
+            if (document.hidden) return;
             const tickers = this.settingsStore.stock.tickers;
             if (!tickers?.length) return;
 
             const { range, interval } = this.currentRangeConfig;
 
-            for (const ticker of tickers) {
-                try {
-                    const data = await fetchYahoo(`${YAHOO_QUERY1_BASE}/v8/finance/chart/${encodeURIComponent(ticker)}?range=${range}&interval=${interval}`);
+            const results = await Promise.all(
+                tickers.map((ticker) => getStockChart(ticker, {range, interval})),
+            );
 
-                    if (data?.chart?.result && data.chart.result.length > 0) {
-                        const result = data.chart.result[0];
-                        const meta = result.meta;
-                        let rawPrices = result.indicators?.quote[0]?.close || [];
-                        let rawTimestamps = result.timestamp || [];
-
-                        let lastValid = rawPrices.find((p) => p !== null) ?? meta.regularMarketPrice;
-                        rawPrices = rawPrices.map((p) => {
-                            if (p === null || p === undefined) return lastValid;
-                            lastValid = p;
-                            return p;
-                        });
-
-                        const prices = [];
-                        const timestamps = [];
-                        if (rawPrices.length > 0) {
-                            for (let i = 0; i < TARGET_POINTS; i++) {
-                                const index = Math.floor(i * (rawPrices.length - 1) / (TARGET_POINTS - 1));
-                                prices.push(rawPrices[index]);
-                                timestamps.push(rawTimestamps[index] ?? null);
-                            }
-                        }
-
-                        const currentPrice = meta.regularMarketPrice;
-                        const firstPrice = prices[0] ?? currentPrice;
-                        const prevClose = meta.chartPreviousClose || meta.previousClose || currentPrice;
-                        const diffBase = this.selectedRange === "1D" ? prevClose : firstPrice;
-                        const diffPercent = diffBase ? ((currentPrice - diffBase) / diffBase) * 100 : 0;
-
-                        this.stockDataCache = {
-                            ...this.stockDataCache,
-                            [this.cacheKey(ticker)]: {
-                                meta,
-                                prices,
-                                timestamps,
-                                diffPercent,
-                            },
-                        };
-                    }
-                } catch (e) {
-                    console.error("Error fetching live stock for", ticker, e);
-                }
+            const nextCache = {...this.stockDataCache};
+            for (let i = 0; i < tickers.length; i++) {
+                const data = results[i];
+                if (!data) continue;
+                nextCache[this.cacheKey(tickers[i])] = {
+                    meta: data.meta,
+                    prices: data.prices,
+                    timestamps: data.timestamps,
+                    diffPercent: diffPercent(data, {range, useRangeBase: true}),
+                };
             }
+            this.stockDataCache = nextCache;
             this.lastUpdated = new Date();
         },
         setSelected() {
             const tickers = this.settingsStore.stock.tickers;
+            if (this.isPausedByHover && !this.selectedTickerOverride) return;
             if (tickers && tickers.length > 0) {
                 this.selected = (this.selected + 1) % tickers.length;
+            }
+        },
+        handleVisibilityChange() {
+            // Back foreground: resume right away so stale prices refresh fast
+            if (document.visibilityState === "visible") {
+                this.fetchAllStockInfo();
             }
         },
     },

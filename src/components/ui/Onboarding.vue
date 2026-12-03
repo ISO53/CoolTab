@@ -19,10 +19,10 @@
 
 <script>
 import { useSettingsStore } from "@/settings";
-import { onboarding } from "@/utils/onboarding";
 
 export default {
 	name: "Onboarding",
+	emits: ["start-tour"],
 	setup() {
 		const settingsStore = useSettingsStore();
 		return { settingsStore };
@@ -31,8 +31,10 @@ export default {
 		skipOnboarding() {
 			this.settingsStore.setOnboarding("Disabled");
 		},
-		startOnboarding() {
+		async startOnboarding() {
+			this.$emit("start-tour");
 			this.settingsStore.setOnboarding("Disabled");
+			const { onboarding } = await import("@/utils/onboarding");
 			onboarding().drive();
 		},
 	},

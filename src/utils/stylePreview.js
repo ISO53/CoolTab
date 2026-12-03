@@ -14,7 +14,7 @@ import {createPinia} from "pinia";
 import {getItem} from "./db";
 import {clickOutside} from "./clickOutside";
 import StyleRenderRoot from "@/components/ui/StyleRenderRoot.vue";
-import Svg from "@/components/ui/Svg.vue";
+import Icon from "@/components/ui/Icon.vue";
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_QUALITY = 0.85;
@@ -70,7 +70,7 @@ export async function renderStylePreview(style) {
 
     const pinia = createPinia();
     const app = createApp(StyleRenderRoot);
-    app.component("Svg", Svg);
+    app.component("Icon", Icon);
     app.directive("click-outside", clickOutside);
     app.use(pinia);
 
@@ -133,6 +133,11 @@ async function seedStoreFromSnapshot(store, style) {
     store.widgetAreaColumns = s.widgetAreaColumns ?? 33;
     store.analogClockStyle = s.analogClockStyle ?? "Minimal";
     if (s.colors) store.colors = JSON.parse(JSON.stringify(s.colors));
+    // Otherwise the preview renders QuickLinks with the live user's orientation
+    // against the style's dimensions
+    if (s.quickLinksOrientation) {
+        store.quickLinks = {...store.quickLinks, orientation: s.quickLinksOrientation};
+    }
 
     // Background: prefer the style's own copy in IndexedDB, fall back to the snapshot's
     // remote URL (community imports keep their wallpaper as a URL, not a local blob).

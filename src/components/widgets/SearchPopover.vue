@@ -137,24 +137,25 @@ export default {
 					};
 			}
 			},
-			suggestionRows() {
-			if (!this.settingsStore.searchSuggestions) return [];
+				suggestionRows() {
+				if (!this.open || !this.settingsStore.searchSuggestions) return [];
 
-			const q = this.searchQuery.trim().toLowerCase();
-			const rows = [];
-			const seen = new Set();
-			const pushRow = (row) => {
-				const key =
-					row.type === "url" && row.url ? "u:" + normalizeUrl(row.url) : "s:" + row.text.toLowerCase();
-				if (seen.has(key)) return;
-				seen.add(key);
-				rows.push(row);
-			};
+				const q = this.searchQuery.trim().toLowerCase();
+				const rows = [];
+				const seen = new Set();
+				const pushRow = (row) => {
+					const key =
+						row.type === "url" && row.url ? "u:" + normalizeUrl(row.url) : "s:" + row.text.toLowerCase();
+					if (seen.has(key)) return;
+					seen.add(key);
+					rows.push(row);
+				};
 
-			// History first, frecency-ranked; prefix matches beat substring matches
-			const history = [...this.settingsStore.searchHistory].sort(
-				(a, b) => frecencyRank(b) - frecencyRank(a)
-			);
+				// History first, frecency-ranked; prefix matches beat substring matches
+				const history = this.settingsStore.searchHistory
+					.map((entry) => ({ entry, rank: frecencyRank(entry) }))
+					.sort((a, b) => b.rank - a.rank)
+					.map((item) => item.entry);
 			for (const prefixOnly of q ? [true, false] : [false]) {
 				for (const entry of history) {
 					if (rows.length >= MAX_SUGGESTIONS) break;
@@ -212,12 +213,9 @@ export default {
 				this.ghostRemainder = "";
 			}
 		},
-		suggestionRows: {
-			handler() {
+			suggestionRows() {
 				this.loadFavicons();
 			},
-			immediate: true,
-		},
 		highlightedIndex() {
 			this.scrollHighlightedIntoView();
 		},
@@ -405,16 +403,24 @@ export default {
 				window.location.href = url; // Current Tab
 			}
 		},
-		async loadFavicons() {
-			for (const row of this.suggestionRows) {
-				if (row.type !== "url" || !row.url) continue;
-				if (!(row.url in this.favicons)) {
+			loadFavicons() {
+				if (!this.open) return;
+				const pending = this.suggestionRows.filter(
+					(row) => row.type === "url" && row.url && !(row.url in this.favicons)
+				);
+				if (!pending.length) return;
+
+				for (const row of pending) {
 					// Placeholder while fetching; null means "no favicon"
 					this.favicons[row.url] = null;
-					this.favicons[row.url] = await getFavicon(row.url);
 				}
-			}
-		},
+
+				Promise.all(
+					pending.map(async (row) => {
+						this.favicons[row.url] = await getFavicon(row.url);
+					})
+				);
+			},
 		rowFavicon(row) {
 			if (row.type !== "url" || !row.url) return null;
 			return this.favicons[row.url] || null;
@@ -637,6 +643,7 @@ function escapeHtml(s) {
 .row-icon {
 	width: 18px;
 	height: 18px;
+	border-radius: 50%;
 	flex-shrink: 0;
 	color: var(--color-tertiary-text);
 }

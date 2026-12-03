@@ -45,7 +45,7 @@ const SETTINGS_GROUPS = [
 	[
 		{
 			title: "Background Image",
-			description: "Set a custom image as the new tab background.",
+			description: "Set a custom image as the new wallpaper.",
 			type: "file",
 		},
 		{
@@ -62,7 +62,7 @@ const SETTINGS_GROUPS = [
 		},
 		{
 			title: "Wallpaper Colors",
-			description: "Follow the wallpaper's palette or keep your own colors.",
+			description: "Each daily wallpaper recolors the app from its vibrant colors, or your palette colors stays fixed and wallpaper will match your colors.",
 			type: "dropdown",
 			values: ["Follow wallpaper", "Keep my palette"],
 			get: (s) => s.wallpaperColors,
@@ -75,7 +75,7 @@ const SETTINGS_GROUPS = [
 		},
 		{
 			title: "Image Size",
-			description: "How the background image fills the screen.",
+			description: "How the wallpaper fills the screen.",
 			type: "dropdown",
 			values: ["Auto", "Cover", "Contain"],
 			get: (s) => s.backgroundSize,
@@ -95,12 +95,12 @@ const SETTINGS_GROUPS = [
 			title: "Search Engine",
 			description: "Engine used by the search bar.",
 			type: "dropdown",
-			values: ["Google", "Bing", "DuckDuckGo", "Yahoo", "Ecosia", "Yandex", "Startpage", "Swisscows"],
+			values: ["Google", "Bing", "DuckDuckGo", "Yahoo", "Brave", "Ecosia", "Yandex", "Startpage", "Swisscows"],
 			get: (s) => s.searchEngine,
 			set: (s, value) => s.setSearchEngine(value),
 		},
 		{
-			title: "Open Result In",
+			title: "Open Result In New Tab",
 			description: "Open search results and quick links in a new tab. Turn off to stay in the current tab.",
 			type: "toggle",
 			get: (s) => s.openSearchResultIn,
@@ -108,16 +108,16 @@ const SETTINGS_GROUPS = [
 		},
 		{
 			title: "Search Suggestions",
-			description: "Show suggestions from your history and the search engine while typing.",
+			description: "Show smart suggestions on the search dialog while typing.",
 			type: "toggle",
 			get: (s) => s.searchSuggestions,
-			set: (s, value) => s.setSearchSuggestions(value ? "Enabled" : "Disabled"),
+			set: (s, value) => s.setSearchSuggestions(value),
 		},
 	],
 	[
 		{
 			title: "Analog Clock Style",
-			description: "Minimal shows hands only; Classic adds numerals and ticks.",
+			description: "Choose between classic or minimal clock styles.",
 			type: "dropdown",
 			values: ["Minimal", "Classic"],
 			get: (s) => s.analogClockStyle,
@@ -129,23 +129,36 @@ const SETTINGS_GROUPS = [
 			type: "stocks",
 			set: (s, tickers) => s.setStock({...s.stock, tickers}),
 		},
-		{
-			title: "Quick Links Orientation",
-			description: "Lay the quick links out vertically or horizontally.",
-			type: "dropdown",
-			values: ["Vertical", "Horizontal"],
-			get: (s) => s.quickLinks.orientation,
-			set: (s, value) => {
-				s.setQuickLinks({...s.quickLinks, orientation: value});
-				// The QuickLinks widget flips its grid with the orientation,
-				// so its width and height swap too.
-				const widgets = s.widgets.map((w) => {
-					if (w.name !== "QuickLinks") return w;
-					return {...w, resize: value.toLowerCase(), width: w.height, height: w.width};
-				});
-				s.setWidgets(widgets);
+			{
+				title: "Quick Links Orientation",
+				description: "Lay the quick links out vertically or horizontally.",
+				type: "dropdown",
+				values: [
+					{label: "Vertical", value: "Vertical", icon: "square-axis-dashed-vertical"},
+					{label: "Horizontal", value: "Horizontal", icon: "square-axis-dashed-horizontal"},
+				],
+				get: (s) => s.quickLinks.orientation,
+				set: (s, value) => {
+					// Re-selecting the current orientation must not flip the
+					// dimensions: the swap is only valid on an actual change.
+					if (value === s.quickLinks.orientation) return;
+					s.setQuickLinks({...s.quickLinks, orientation: value});
+					// The QuickLinks widget flips its grid with the orientation,
+					// so its width and height swap too.
+					const widgets = s.widgets.map((w) => {
+						if (w.name !== "QuickLinks") return w;
+						return {...w, resize: value.toLowerCase(), width: w.height, height: w.width};
+					});
+					s.setWidgets(widgets);
+				},
 			},
-		},
+			{
+				title: "Quick Links Grayscale",
+				description: "Show quick link favicons in grayscale until hovered. Turn off to keep their original colors.",
+				type: "toggle",
+				get: (s) => s.quickLinks.grayscale,
+				set: (s, value) => s.setQuickLinks({...s.quickLinks, grayscale: value}),
+			},
 		{
 			title: "Widget Area Columns",
 			description: "Width of the widget grid; widgets snap to these columns.",

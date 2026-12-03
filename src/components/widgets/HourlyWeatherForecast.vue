@@ -288,7 +288,7 @@ export default {
 }
 
 .ctrl-btn {
-    padding: 2.5cqh 5cqh;
+    padding: 2.5cqh 4.5cqh 2.5cqh 3cqh;
     border-radius: 10cqh;
     border: 1px solid transparent;
     background: none;
@@ -334,7 +334,9 @@ export default {
 }
 
 .morph-line, .morph-fill {
-    transition: all 500ms ease;
+    /* Animate only the path data; `all` would also animate stroke/fill
+       properties, forcing a style recalc through the whole 500ms window */
+    transition: d 500ms ease;
 }
 
 .dot {
