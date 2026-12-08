@@ -1,0 +1,9 @@
+{
+  "name": "CoolTab — Customizable New Tab Extension",
+  "short_name": "CoolTab",
+  "description": "Fast, minimal, privacy-first New Tab dashboard with draggable widgets for Chrome, Chromebook, Edge, Brave, and Firefox.",
+  "start_url": "/CoolTab/",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b"
+}

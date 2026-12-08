@@ -3,12 +3,146 @@
 
 <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/CoolTab/assets/favicon-D47R5Efz.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="qoQmKyRRXfD997YyjWcqKAZHvIdnVrKXn9mH0M4MFqM" />
-    <title>CoolTab Home</title>
-  <script type="module" crossorigin src="/CoolTab/assets/index-BOw6K5Xq.js"></script>
-  <link rel="stylesheet" crossorigin href="/CoolTab/assets/index-6xTHpgBk.css">
+
+    <title>CoolTab - Fast & Customizable New Tab Extension with Widgets</title>
+    <meta
+        name="description"
+        content="CoolTab is a free, open-source, privacy oriented, ultra-lightweight New Tab extension for Chrome, Chromebooks, Edge, Brave, and Firefox. Customize draggable widgets, clocks, weather, stocks, quick links, and wallpapers with zero tracking."
+    />
+    <meta
+        name="keywords"
+        content="CoolTab, Chrome new tab extension, minimal new tab, Chromebook new tab, custom new tab dashboard, browser widgets, privacy new tab, Firefox new tab add-on, open source new tab"
+    />
+    <meta name="author" content="ISO53" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0a0a0b" />
+
+    <link rel="canonical" href="https://iso53.github.io/CoolTab/" />
+    <link rel="icon" href="/CoolTab/assets/favicon-D47R5Efz.ico" />
+    <link rel="manifest" href="/CoolTab/site.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CoolTab" />
+    <meta property="og:url" content="https://iso53.github.io/CoolTab/" />
+    <meta property="og:title" content="CoolTab - Fast & Minimal New Tab Extension with Widgets" />
+    <meta
+        property="og:description"
+        content="Transform your new tab into a fast, customizable, privacy-first dashboard with draggable widgets, wallpapers, weather, clocks, and stocks. Free and open-source."
+    />
+    <meta property="og:image" content="https://iso53.github.io/CoolTab/og-preview.jpg" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="877" />
+    <meta property="og:image:alt" content="CoolTab customizable new tab dashboard with widgets on a dark theme" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CoolTab — Fast, Minimal New Tab Extension" />
+    <meta
+        name="twitter:description"
+        content="Free, open-source, ultra-fast New Tab extension with draggable widgets"
+    />
+    <meta name="twitter:image" content="https://iso53.github.io/CoolTab/og-preview.jpg" />
+
+    <!-- Structured Data: SoftwareApplication -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "CoolTab",
+            "alternateName": "Cool Tab",
+            "applicationCategory": "BrowserApplication",
+            "operatingSystem": "ChromeOS, Windows, macOS, Linux",
+            "browserRequirements": "Requires Google Chrome, Microsoft Edge, Brave, Opera, or Mozilla Firefox",
+            "description": "A fast, memory-efficient, privacy-first customizable New Tab extension with draggable and resizable widgets, wallpapers, weather, stocks, clocks, and quick links.",
+            "url": "https://iso53.github.io/CoolTab/",
+            "downloadUrl": "https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog",
+            "installUrl": "https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog",
+            "image": "https://iso53.github.io/CoolTab/og-preview.jpg",
+            "license": "https://www.gnu.org/licenses/gpl-3.0.en.html",
+            "isAccessibleForFree": true,
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+            },
+            "author": {
+                "@type": "Person",
+                "name": "ISO53",
+                "url": "https://github.com/ISO53"
+            },
+            "sameAs": [
+                "https://github.com/ISO53/CoolTab",
+                "https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog",
+                "https://addons.mozilla.org/addon/cooltab/"
+            ]
+        }
+    </script>
+
+    <!-- Structured Data: WebSite -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "CoolTab",
+            "url": "https://iso53.github.io/CoolTab/",
+            "description": "Official home, benchmarks, release history, and community styles gallery for the CoolTab New Tab browser extension."
+        }
+    </script>
+
+    <!-- Structured Data: FAQPage -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "What is CoolTab and how does it work?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "CoolTab is a free, open-source browser extension that transforms your standard new tab page into a fast, customizable productivity hub with draggable widgets, wallpapers, and themes."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Which browsers and devices are supported?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "CoolTab supports Google Chrome, Chromebooks (ChromeOS), Microsoft Edge, Brave, Opera, and Mozilla Firefox across Windows, macOS, Linux, and ChromeOS."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Is CoolTab free and open source?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. CoolTab is completely free with no subscriptions or ads, and its source code is open source under GPL-3.0 on GitHub."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Will CoolTab slow down my browser or Chromebook?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. CoolTab is engineered for low memory overhead and instant startup, making it ideal for both everyday desktops and lightweight Chromebooks."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How is my privacy protected?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "CoolTab operates locally on your device. Your widget configurations, themes, and preferences are stored locally with zero tracking, no ads, and no data harvesting."
+                    }
+                }
+            ]
+        }
+    </script>
+  <script type="module" crossorigin src="/CoolTab/assets/index-Dgej8DA3.js"></script>
+  <link rel="stylesheet" crossorigin href="/CoolTab/assets/index-D-fKOSbv.css">
 </head>
 
 <body>

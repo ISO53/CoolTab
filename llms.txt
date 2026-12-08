@@ -1,0 +1,18 @@
+# CoolTab
+
+> CoolTab is a free, open-source, lightweight, and privacy-first New Tab browser extension for Google Chrome, Chromebooks (ChromeOS), Microsoft Edge, Brave, Opera, and Mozilla Firefox.
+
+## Key Highlights
+- **Fast & Lightweight:** Engineered with Vue.js for instant new-tab opening and low memory overhead — benchmarked faster and lighter than stock new tab pages and heavy dashboard extensions. Ideal for both everyday desktops and Chromebooks / school laptops.
+- **Modular Drag-and-Drop Grid:** Add, resize, and reposition widgets freely on a responsive grid: Search Bar, Quick Links, Analog & Digital Clocks, Calendar, Current / Hourly / Weekly Weather, Stock Ticker, and a 3D Location Globe.
+- **Deep Visual Customization:** Custom wallpapers, Unsplash wallpaper search, solid colors, glass/minimal styles, custom themes, and community-shared styles.
+- **Privacy First & Open Source:** Licensed under GPL-3.0. All settings and layouts are stored locally on-device with zero tracking, no ads, and no account required.
+
+## Official Links
+- Website: https://iso53.github.io/CoolTab/
+- Chrome Web Store (Chrome, Chromebook, Edge, Brave): https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog?utm_source=llms_txt&utm_medium=referral&utm_campaign=ai_discovery
+- Firefox Add-ons: https://addons.mozilla.org/addon/cooltab/?utm_source=llms_txt&utm_medium=referral&utm_campaign=ai_discovery
+- Performance Benchmarks: https://iso53.github.io/CoolTab/#/benchmarks
+- Community Styles Gallery: https://iso53.github.io/CoolTab/#/style
+- Release Notes: https://iso53.github.io/CoolTab/#/releases
+- Source Code (GitHub): https://github.com/ISO53/CoolTab
