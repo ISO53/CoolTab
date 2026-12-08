@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/21aa3b31-9713-412c-8da1-59fa9d41912e">
+  <img src="https://github.com/user-attachments/assets/21aa3b31-9713-412c-8da1-59fa9d41912e" alt="CoolTab customizable new tab extension preview">
 </p>
 
 <p align="center">
@@ -19,11 +19,11 @@
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog">
-    <img src="https://github.com/user-attachments/assets/d0bfb1ea-67d9-4538-97d7-7b66f61423bd" height="75">
+  <a href="https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog?utm_source=github&utm_medium=readme&utm_campaign=repo_badge">
+    <img src="https://github.com/user-attachments/assets/d0bfb1ea-67d9-4538-97d7-7b66f61423bd" alt="Available in the Chrome Web Store" height="75">
   </a>
-  <a href="https://addons.mozilla.org/addon/cooltab/">
-    <img src="https://github.com/user-attachments/assets/c2dcc99d-8d4f-44e0-83c0-73575d42494a" height="75">
+  <a href="https://addons.mozilla.org/addon/cooltab/?utm_source=github&utm_medium=readme&utm_campaign=repo_badge">
+    <img src="https://github.com/user-attachments/assets/c2dcc99d-8d4f-44e0-83c0-73575d42494a" alt="Get the Add-on for Firefox" height="75">
   </a>
 </p>
 

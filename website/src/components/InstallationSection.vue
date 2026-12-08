@@ -8,27 +8,29 @@
 
         <div class="platform-grid">
             <a
-                href="https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog"
+                href="https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog?utm_source=cooltab_website&utm_medium=cta&utm_campaign=install_section"
                 target="_blank"
+                rel="noopener noreferrer"
                 class="platform-card"
             >
                 <div class="platform-icon">
-                    <img class="browser-logo" src="/src/public/chromium_logo.png" alt="Chromium Logo" />
+                    <img class="browser-logo" src="/src/public/chromium_logo.png" alt="Chromium browsers logo" width="48" height="48" loading="lazy" />
                 </div>
                 <div class="platform-info">
                     <h3>Chromium</h3>
-                    <span>Chrome, Edge, Brave</span>
+                    <span>Chrome, Chromebook, Edge, Brave</span>
                 </div>
                 <div class="action-arrow">→</div>
             </a>
 
             <a
-                href="https://addons.mozilla.org/addon/cooltab/"
+                href="https://addons.mozilla.org/addon/cooltab/?utm_source=cooltab_website&utm_medium=cta&utm_campaign=install_section"
                 target="_blank"
+                rel="noopener noreferrer"
                 class="platform-card"
             >
                 <div class="platform-icon">
-                    <img class="browser-logo" src="/src/public/firefox_logo.png" alt="Firefox Logo" />
+                    <img class="browser-logo" src="/src/public/firefox_logo.png" alt="Mozilla Firefox logo" width="48" height="48" loading="lazy" />
                 </div>
                 <div class="platform-info">
                     <h3>Firefox</h3>

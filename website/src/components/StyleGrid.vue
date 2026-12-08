@@ -9,7 +9,7 @@
                 :class="{ 'style-card--large': style.isLarge }"
             >
                 <div class="image-container">
-                    <img :src="style.preview" :alt="style.name" class="style-image" />
+                    <img :src="style.preview" :alt="`${style.name} — CoolTab community theme`" class="style-image" loading="lazy" decoding="async" />
                     <div class="card-overlay">
                         <div class="info-glass">
                             <h3>{{ style.name }}</h3>

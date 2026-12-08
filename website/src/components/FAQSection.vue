@@ -63,11 +63,11 @@ const faqs = [
     },
     {
         question: "How do I install the extension?",
-        answer: "Installation is simple. Click the 'Get CoolTab Now' button or scroll to the installation section on this page. You'll find direct links to the Chrome Web Store and Firefox Add-ons store. Once added to your browser, open a new tab to see CoolTab in action."
+        answer: "Installation is simple. Click 'Install Extension' at the top or scroll to the installation section on this page to open CoolTab on the Chrome Web Store or Firefox Add-ons store. Once added to your browser, open a new tab to see CoolTab in action."
     },
     {
-        question: "Which browsers are supported?",
-        answer: "CoolTab currently supports all Chromium-based browsers including Google Chrome, Microsoft Edge, Brave, and Opera. We also have full support for Mozilla Firefox."
+        question: "Which browsers and devices are supported?",
+        answer: "CoolTab supports all Chromium-based browsers including Google Chrome, Chromebooks (ChromeOS), Microsoft Edge, Brave, and Opera, plus full support for Mozilla Firefox across Windows, macOS, Linux, and ChromeOS."
     },
     {
         question: "Is CoolTab free to use?",

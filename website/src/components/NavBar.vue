@@ -1,8 +1,8 @@
 <template>
     <nav class="navbar">
         <div class="container nav-content">
-            <a href="#/" class="logo-group">
-                <img class="logo-img" src="/src/public/cooltab_logo.svg" alt="logo" />
+            <a href="#/" class="logo-group" aria-label="CoolTab Home">
+                <img class="logo-img" src="/src/public/cooltab_logo.svg" alt="CoolTab logo" width="28" height="28" />
                 <span class="logo-text">CoolTab</span>
             </a>
 
@@ -14,7 +14,7 @@
             </div>
 
             <div class="nav-actions">
-                <a href="#install" class="btn-primary btn-sm desktop-only-cta">Add to Browser</a>
+                <a href="#install" class="btn-primary btn-sm desktop-only-cta" @click.prevent="scrollToSection('install')">Add to Browser</a>
             </div>
         </div>
     </nav>
@@ -23,7 +23,7 @@
 <script setup>
 import { useNavigation } from '../navigation'
 
-const { currentPath } = useNavigation()
+const { currentPath, scrollToSection } = useNavigation()
 </script>
 
 <style scoped>

@@ -17,6 +17,21 @@
                     <a href="#/">Home</a>
                     <a href="#/style">Styles</a>
                     <a href="#/benchmarks">Benchmarks</a>
+                    <a href="#/releases">Releases</a>
+                </div>
+
+                <div class="footer-column">
+                    <h4 class="fig-label">Download</h4>
+                    <a
+                        href="https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog?utm_source=cooltab_website&utm_medium=footer&utm_campaign=footer_links"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >Chrome Web Store</a>
+                    <a
+                        href="https://addons.mozilla.org/addon/cooltab/?utm_source=cooltab_website&utm_medium=footer&utm_campaign=footer_links"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >Firefox Add-ons</a>
                 </div>
 
                 <div class="footer-column">
