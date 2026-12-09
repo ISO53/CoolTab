@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://iso53.github.io/CoolTab/sitemap.xml
