@@ -42,7 +42,7 @@ Picture a new tab with a tremendous amount of customization. Colors, borders, ba
 
 **CoolTab** is a lightweight, highly customizable new tab extension built with Vue.js, available for all major browsers. Instead of locking you into one fixed layout, CoolTab gives you a flexible canvas of draggable, resizable widgets, search bar, quick links, clock, calendar, weather, stocks, a 3D location globe, and more. So you can build a new tab experience that actually fits the way you work and browse.
 
-Every detail is yours to control: pick a background image, color, or wallpaper, adjust sizing, choose your search engine, and arrange widgets exactly how you like them. Your layout is saved automatically, so it's there the moment you open a new tab. Don't just take our word for the speed and efficiency claims, check out the [benchmarks](https://iso53.github.io/CoolTab/#/benchmarks) yourself.
+Every detail is yours to control: pick a background image, color, or wallpaper, adjust sizing, choose your search engine, and arrange widgets exactly how you like them. Your layout is saved automatically, so it's there the moment you open a new tab. Don't just take our word for the speed and efficiency claims, check out the [benchmarks](https://iso53.github.io/CoolTab/benchmarks/) yourself.
 
 Whether you want a minimal, distraction-free tab or a fully-loaded dashboard with weather, stocks, and a clock at a glance, CoolTab adapts to you.
 
@@ -85,7 +85,7 @@ Whether you want a minimal, distraction-free tab or a fully-loaded dashboard wit
 
 
 ## Application UI
-You can check different styles of the application UI created by the community by clicking [here](https://iso53.github.io/CoolTab/#/style)!
+You can check different styles of the application UI created by the community by clicking [here](https://iso53.github.io/CoolTab/style/)!
 
 
 ## Contributing

@@ -14,10 +14,10 @@
             <div class="footer-links-grid">
                 <div class="footer-column">
                     <h4 class="fig-label">Navigation</h4>
-                    <a href="#/">Home</a>
-                    <a href="#/style">Styles</a>
-                    <a href="#/benchmarks">Benchmarks</a>
-                    <a href="#/releases">Releases</a>
+                    <SiteLink to="/">Home</SiteLink>
+                    <SiteLink to="/style">Styles</SiteLink>
+                    <SiteLink to="/benchmarks">Benchmarks</SiteLink>
+                    <SiteLink to="/releases">Releases</SiteLink>
                 </div>
 
                 <div class="footer-column">
@@ -47,6 +47,10 @@
         </div>
     </footer>
 </template>
+
+<script setup>
+import SiteLink from './SiteLink.vue'
+</script>
 
 <style scoped>
 .footer {

@@ -109,7 +109,7 @@
 								<span v-if="submitting" class="spinner"></span>
 								<span v-else>Submit Feedback</span>
 							</button>
-							<a href="#/" class="back-link">Return to Home</a>
+							<SiteLink to="/" class="back-link">Return to Home</SiteLink>
 						</div>
 					</form>
 				</div>
@@ -156,9 +156,9 @@
 							>
 								Check GitHub
 							</a>
-							<a href="#/" class="btn-primary">
+							<SiteLink to="/" class="btn-primary">
 								Return to Home
-							</a>
+							</SiteLink>
 						</div>
 					</div>
 				</div>
@@ -169,6 +169,7 @@
 
 <script setup>
 import { ref } from "vue";
+import SiteLink from "../components/SiteLink.vue";
 
 const submitted = ref(false);
 const submitting = ref(false);

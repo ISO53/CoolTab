@@ -1,16 +1,16 @@
 <template>
     <nav class="navbar">
         <div class="container nav-content">
-            <a href="#/" class="logo-group" aria-label="CoolTab Home">
+            <SiteLink to="/" class="logo-group" aria-label="CoolTab Home">
                 <img class="logo-img" src="/src/public/cooltab_logo.svg" alt="CoolTab logo" width="28" height="28" />
                 <span class="logo-text">CoolTab</span>
-            </a>
+            </SiteLink>
 
             <div class="nav-links">
-                <a href="#/" :class="{ 'active-link': currentPath === '#/' || currentPath === '' || currentPath === '#' }">Home</a>
-                <a href="#/style" :class="{ 'active-link': currentPath === '#/style' }">Styles</a>
-                <a href="#/benchmarks" :class="{ 'active-link': currentPath === '#/benchmarks' }">Benchmarks</a>
-                <a href="#/releases" :class="{ 'active-link': currentPath === '#/releases' }">Releases</a>
+                <SiteLink to="/" :class="{ 'active-link': currentPath === '/' }">Home</SiteLink>
+                <SiteLink to="/style" :class="{ 'active-link': currentPath === '/style' }">Styles</SiteLink>
+                <SiteLink to="/benchmarks" :class="{ 'active-link': currentPath === '/benchmarks' }">Benchmarks</SiteLink>
+                <SiteLink to="/releases" :class="{ 'active-link': currentPath === '/releases' }">Releases</SiteLink>
             </div>
 
             <div class="nav-actions">
@@ -21,6 +21,7 @@
 </template>
 
 <script setup>
+import SiteLink from './SiteLink.vue'
 import { useNavigation } from '../navigation'
 
 const { currentPath, scrollToSection } = useNavigation()

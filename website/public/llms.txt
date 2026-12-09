@@ -12,7 +12,7 @@
 - Website: https://iso53.github.io/CoolTab/
 - Chrome Web Store (Chrome, Chromebook, Edge, Brave): https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog?utm_source=llms_txt&utm_medium=referral&utm_campaign=ai_discovery
 - Firefox Add-ons: https://addons.mozilla.org/addon/cooltab/?utm_source=llms_txt&utm_medium=referral&utm_campaign=ai_discovery
-- Performance Benchmarks: https://iso53.github.io/CoolTab/#/benchmarks
-- Community Styles Gallery: https://iso53.github.io/CoolTab/#/style
-- Release Notes: https://iso53.github.io/CoolTab/#/releases
+- Performance Benchmarks: https://iso53.github.io/CoolTab/benchmarks/
+- Community Styles Gallery: https://iso53.github.io/CoolTab/style/
+- Release Notes: https://iso53.github.io/CoolTab/releases/
 - Source Code (GitHub): https://github.com/ISO53/CoolTab

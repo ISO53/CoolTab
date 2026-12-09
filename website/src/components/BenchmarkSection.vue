@@ -17,13 +17,14 @@
                 than the default new tab in Chrome, Brave, and Edge, with zero main-thread freezes.
             </p>
 
-            <a href="#/benchmarks" class="btn-primary" @click="scrollTop">View Full Benchmarks</a>
+            <SiteLink to="/benchmarks" class="btn-primary">View Full Benchmarks</SiteLink>
         </div>
     </section>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import SiteLink from './SiteLink.vue'
 
 const sectionRef = ref(null)
 let observer = null
@@ -76,10 +77,6 @@ onMounted(() => {
 onUnmounted(() => {
     if (observer) observer.disconnect()
 })
-
-function scrollTop() {
-    setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50)
-}
 </script>
 
 <style scoped>
