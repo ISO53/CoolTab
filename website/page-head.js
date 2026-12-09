@@ -40,6 +40,15 @@ export function renderHead(route) {
         .join("\n    ");
 }
 
+// Puts a page's tags at the end of the <head> in the given HTML. index.html
+// needs nothing special for this, so it can be edited freely.
+export function withPageHead(html, route) {
+    if (!html.includes("</head>")) {
+        throw new Error("index.html has no </head> to put the page tags into");
+    }
+    return html.replace("</head>", () => `\n    ${renderHead(route)}\n</head>`);
+}
+
 // Only pages that search engines are allowed to show belong in the sitemap.
 export function renderSitemap() {
     const lastmod = new Date().toISOString().slice(0, 10);
