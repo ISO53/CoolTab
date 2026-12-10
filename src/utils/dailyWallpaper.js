@@ -42,9 +42,23 @@ function applyWallpaper(settingsStore, wallpaper, theme) {
             settingsStore.setColors(palette);
         }
     }
-    if (settingsStore.dailyWallpaper?.id !== wallpaper.id) {
+    if (settingsStore.wallpaper?.id !== wallpaper.id) {
         settingsStore.setDailyWallpaper(wallpaper);
     }
+}
+
+/**
+ * Mandatory Unsplash download tracking, routed through our proxy so the
+ * access key stays server-side. Fire-and-forget.
+ * @param {String} downloadLocation a photo's links.download_location URL
+ */
+export function notifyWallpaperDownload(downloadLocation) {
+    if (!downloadLocation) return;
+    fetch(`${API_URL}/track-wallpaper-download`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({url: downloadLocation}),
+    }).catch(() => {});
 }
 
 /**
@@ -61,7 +75,7 @@ export async function rotateDailyWallpaper({ force = false } = {}) {
     if (!settingsStore.dailyWallpapers) return;
 
     const today = localDate();
-    if (!force && settingsStore.dailyWallpaper?.date === today) return;
+    if (!force && settingsStore.wallpaper?.date === today) return;
 
     try {
         await navigator.locks.request("daily-wallpaper", () => rotate(settingsStore, today, force));
@@ -103,7 +117,7 @@ async function rotate(settingsStore, today, force) {
     if (candidates.length === 0) return;
 
     // Exclude the currently applied photo so a new day is actually fresh.
-    const currentId = force ? null : (stored?.id ?? settingsStore.dailyWallpaper?.id);
+    const currentId = force ? null : (stored?.id ?? settingsStore.wallpaper?.id);
     const fresh = currentId ? candidates.filter((photo) => photo.id !== currentId) : candidates;
     if (fresh.length === 0) return;
 
@@ -126,13 +140,5 @@ async function rotate(settingsStore, today, force) {
         applyWallpaper(settingsStore, wallpaper, cell.theme);
     }
 
-    // Mandatory Unsplash download tracking, routed through our proxy so the
-    // access key stays server-side. Fire-and-forget.
-    if (photo.download_location) {
-        fetch(`${API_URL}/track-wallpaper-download`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({url: photo.download_location}),
-        }).catch(() => {});
-    }
+    notifyWallpaperDownload(photo.download_location);
 }

@@ -1,16 +1,15 @@
 <template>
-    <div class="file-chooser">
-        <input id="file-input" type="file" accept="image/*" @change="handleFileChange" hidden />
+    <div class="file-chooser" :class="{locked}" :title="locked ? 'Turn off Daily Wallpapers to set your own image.' : null">
+        <input id="file-input" type="file" accept="image/*" :disabled="locked" @change="handleFileChange" hidden />
 
         <label for="file-input">
-            <p class="file-text" v-if="!settingsStore.backgroundImageFileName">Choose Image</p>
-            <p class="filename" v-if="settingsStore.backgroundImageFileName">
-                {{ settingsStore.backgroundImageFileName }}
+            <p class="filename">
+                {{ text }}
             </p>
 
-            <Icon v-if="settingsStore.backgroundImage === null" class="image-plus-logo" name="image-plus" />
+            <Icon v-if="locked || !settingsStore.wallpaper" class="image-plus-logo" name="image-plus" />
 
-            <Icon v-if="settingsStore.backgroundImage !== null" class="trash-logo" name="delete" @click.prevent="trash" />
+            <Icon v-else class="trash-logo" name="delete" @click.prevent="trash" />
         </label>
     </div>
 </template>
@@ -23,6 +22,17 @@ export default {
     setup() {
         const settingsStore = useSettingsStore();
         return {settingsStore};
+    },
+    computed: {
+        // Daily wallpapers own the background: the user's own image can only be set while they are off
+        locked() {
+            return this.settingsStore.dailyWallpapers;
+        },
+        text() {
+            if (this.locked) return "Daily wallpaper";
+            if (this.settingsStore.wallpaper?.kind === "daily") return "Unsplash photo";
+            return this.settingsStore.backgroundImageFileName || "Choose Image";
+        },
     },
     methods: {
         async handleFileChange(event) {
@@ -101,8 +111,13 @@ label:hover .image-plus-logo {
     color: red;
 }
 
-.file-text {
-    display: flex;
-    align-items: center;
+/* Locked while daily wallpapers are on; the tooltip sits on the wrapper so it still shows */
+.file-chooser.locked {
+    cursor: not-allowed;
+}
+
+.file-chooser.locked label {
+    pointer-events: none;
+    opacity: 0.5;
 }
 </style>

@@ -141,18 +141,25 @@ async function seedStoreFromSnapshot(store, style) {
 
     // Background: prefer the style's own copy in IndexedDB, fall back to the snapshot's
     // remote URL (community imports keep their wallpaper as a URL, not a local blob).
+    // An Unsplash photo is rendered from its own URL: it must stay hotlinked.
     let objectUrl = null;
+    store.wallpaper = null;
     try {
-        const blob = await getItem(`style-image-${style.id}`);
-        if (blob) {
-            objectUrl = URL.createObjectURL(blob);
-        } else if (typeof s.backgroundImage === "string" && s.backgroundImage.trim() && !s.backgroundImage.startsWith("blob:")) {
-            const response = await fetch(s.backgroundImage);
-            objectUrl = URL.createObjectURL(await response.blob());
+        if (s.backgroundImageCredit && typeof s.backgroundImage === "string") {
+            store.wallpaper = {kind: "daily", url: s.backgroundImage, credit: s.backgroundImageCredit};
+        } else {
+            const blob = await getItem(`style-image-${style.id}`);
+            if (blob) {
+                objectUrl = URL.createObjectURL(blob);
+            } else if (typeof s.backgroundImage === "string" && s.backgroundImage.trim() && !s.backgroundImage.startsWith("blob:")) {
+                const response = await fetch(s.backgroundImage);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                objectUrl = URL.createObjectURL(await response.blob());
+            }
+            store.wallpaper = objectUrl ? {kind: "upload", url: objectUrl} : null;
         }
     } catch (e) {
         console.error("Failed to load style background for preview:", e);
     }
-    store.backgroundImage = objectUrl;
     return objectUrl;
 }

@@ -94,6 +94,9 @@ export default {
             this.saving = true;
             try {
                 await this.settingsStore.createStyle(name);
+            } catch (error) {
+                console.error("Failed to save style:", error);
+                alert("Couldn't save the style. Please try again.");
             } finally {
                 this.saving = false;
             }

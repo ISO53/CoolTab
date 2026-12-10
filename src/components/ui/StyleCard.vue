@@ -51,6 +51,11 @@ const MINE_ITEMS = [
     {id: "delete", icon: "delete", label: "Delete", danger: true},
 ];
 
+// An Unsplash photo must stay hotlinked (Unsplash API guidelines), so a style
+// that uses one is never shared
+const UNSPLASH_SHARE_HINT =
+    "Styles with a daily wallpaper can't be shared. Set your own background image and save a new style to share it.";
+
 const COMMUNITY_ITEMS = [
     {id: "save", icon: "bookmark", label: "Save"},
 ];
@@ -87,7 +92,6 @@ export default {
     emits: ["apply", "delete", "save", "share"],
     data() {
         return {
-            mineItems: MINE_ITEMS,
             communityItems: COMMUNITY_ITEMS,
             previewUrl: null,
             previewResolved: false,
@@ -150,6 +154,11 @@ export default {
         },
     },
     computed: {
+        mineItems() {
+            return this.style.settings?.backgroundImageCredit
+                ? [{...MINE_ITEMS[0], disabled: true, title: UNSPLASH_SHARE_HINT}, ...MINE_ITEMS.slice(1)]
+                : MINE_ITEMS;
+        },
         previewSrc() {
             if (this.variant === "community") {
                 return this.style.preview || null;
