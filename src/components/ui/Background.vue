@@ -24,16 +24,14 @@ export default {
     },
     computed: {
         backgroundUrl() {
-            if (this.settingsStore.dailyWallpapers && this.settingsStore.dailyWallpaper?.url) {
-                return this.settingsStore.dailyWallpaper.url;
-            }
-            return this.settingsStore.backgroundImage;
+            return this.settingsStore.wallpaper?.url;
         },
         // While the daily photo loads, the background sits on the photo's
         // average color (from the API) instead of flashing the theme base.
         backgroundTint() {
-            if (this.settingsStore.dailyWallpapers && this.settingsStore.dailyWallpaper?.color) {
-                return this.settingsStore.dailyWallpaper.color;
+            const wallpaper = this.settingsStore.wallpaper;
+            if (wallpaper?.kind === "daily" && wallpaper.color) {
+                return wallpaper.color;
             }
             return this.settingsStore.colors.color_primary_background;
         },

@@ -50,7 +50,7 @@ const SETTINGS_GROUPS = [
 		},
 		{
 			title: "Daily Wallpapers",
-			description: "Pick a new curated wallpaper from Unsplash every day. Uploading an image turns this off.",
+			description: "Pick a new curated wallpaper from Unsplash every day. Turn this off to set your own image.",
 			type: "toggle",
 			get: (s) => s.dailyWallpapers,
 			set: (s, value) => {

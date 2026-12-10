@@ -67,7 +67,7 @@ export default {
     },
     beforeMount() {
         this.updateCSSVariables();
-        this.settingsStore.loadBackgroundImage();
+        this.settingsStore.loadWallpaper();
     },
     mounted() {
         // Daily wallpaper rotation runs async after paint; on most days this

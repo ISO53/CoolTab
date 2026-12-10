@@ -1,5 +1,5 @@
 <template>
-    <div v-if="visible" class="wallpaper-credit" :title="settingsStore.dailyWallpaper?.description || ''">
+    <div v-if="visible" class="wallpaper-credit" :title="settingsStore.wallpaper?.description || ''">
         Photo by
         <a :href="credit.profileUrl" target="_blank" rel="noopener noreferrer">{{ credit.name }}</a>
         on
@@ -19,12 +19,12 @@ export default {
     computed: {
         visible() {
             return (
-                this.settingsStore.dailyWallpapers &&
-                !!this.settingsStore.dailyWallpaper?.credit
+                this.settingsStore.wallpaper?.kind === "daily" &&
+                !!this.settingsStore.wallpaper.credit
             );
         },
         credit() {
-            return this.settingsStore.dailyWallpaper.credit;
+            return this.settingsStore.wallpaper.credit;
         },
     },
 };

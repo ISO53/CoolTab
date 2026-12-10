@@ -21,7 +21,8 @@
                     v-for="item in items"
                     :key="item.id"
                     class="dropdown-menu-item"
-                    :class="{danger: item.danger}"
+                    :class="{danger: item.danger, disabled: item.disabled}"
+                    :title="item.title"
                     @click="select(item)"
                 >
                     <Icon :name="item.icon" />
@@ -96,6 +97,7 @@ export default {
             this.removeListeners();
         },
         select(item) {
+            if (item.disabled) return;
             this.close();
             this.$emit("select", item);
         },
@@ -276,8 +278,14 @@ export default {
     white-space: nowrap;
 }
 
-.dropdown-menu-item:hover {
+.dropdown-menu-item:hover:not(.disabled) {
     background-color: color-mix(in srgb, var(--color-tertiary-text), transparent 80%);
+}
+
+/* A disabled item explains itself through its title tooltip */
+.dropdown-menu-item.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .dropdown-menu-item svg {

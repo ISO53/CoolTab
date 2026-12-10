@@ -2,10 +2,11 @@ import {defineStore} from "pinia";
 import pkg from "../package.json";
 import {getItem, setItem, removeItem} from "./utils/db";
 import {normalizeUrl, frecencyRank} from "./utils/omnibox";
+import {notifyWallpaperDownload} from "./utils/dailyWallpaper";
 
 export const useSettingsStore = defineStore("settings", {
     state: () => ({
-        backgroundImage: null,
+        wallpaper: getStoredWallpaper(),
         backgroundImageFileName: localStorage.getItem("background-image-file-name") || null,
         backgroundSize: localStorage.getItem("background-size") || "Cover",
         searchEngine: localStorage.getItem("search-engine") || "Google",
@@ -34,7 +35,6 @@ export const useSettingsStore = defineStore("settings", {
         largeStockRange: localStorage.getItem("large-stock-range") || "1D",
         dailyWallpapers: getBooleanSetting("daily-wallpapers", false),
         wallpaperColors: localStorage.getItem("wallpaper-colors") || "Follow wallpaper",
-        dailyWallpaper: getDailyWallpaper(),
 		location: getLocation(),
 		onboarding: localStorage.getItem("onboarding") || "Enabled",
 		timeFormat: localStorage.getItem("time-format") || getDefaultTimeFormat(),
@@ -47,40 +47,51 @@ export const useSettingsStore = defineStore("settings", {
             // Setting a background manually is a takeover: it turns the daily
             // rotation off (the daily wallpaper never flows through here —
             // it renders straight from its CDN URL per Unsplash guidelines).
-            this.setDailyWallpapers(false);
-            if (this.backgroundImage?.startsWith("blob:")) {
-                URL.revokeObjectURL(this.backgroundImage);
-            }
-
+            let blob = null;
             if (image instanceof Blob) {
-                const processed = await processImage(image);
-                this.backgroundImage = URL.createObjectURL(processed);
-                if (saveToDb) {
-                    await setItem("background-image", processed);
-                }
+                blob = await processImage(image);
             } else if (typeof image === "string" && image.trim() !== "") {
                 try {
                     const response = await fetch(image);
-                    const blob = await response.blob();
-                    await this.setBackgroundImage(blob, saveToDb);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    blob = await processImage(await response.blob());
                 } catch (e) {
+                    // A wallpaper that can't be fetched or decoded leaves the current one in place
                     console.error("Failed to fetch remote background image:", e);
-                    this.backgroundImage = null;
+                    return;
+                }
+            }
+
+            this.setDailyWallpapers(false);
+            if (blob) {
+                this.setWallpaper({kind: "upload", url: URL.createObjectURL(blob)});
+                if (saveToDb) {
+                    await setItem("background-image", blob);
                 }
             } else {
-                this.backgroundImage = null;
+                this.setWallpaper(null);
                 if (saveToDb) {
                     await removeItem("background-image");
                 }
             }
         },
-        async loadBackgroundImage() {
+        async loadWallpaper() {
             try {
                 const stored = await getItem("background-image");
+                // An uploaded image is only stored while it is the wallpaper. Older
+                // versions kept it under a daily photo as the fallback for when the
+                // rotation is turned off, so drop the one that is no longer showing
+                if (this.dailyWallpapers && this.wallpaper) {
+                    if (stored !== undefined) {
+                        await removeItem("background-image");
+                        this.setBackgroundImageFileName(null);
+                    }
+                    return;
+                }
                 if (stored instanceof Blob) {
-                    this.backgroundImage = URL.createObjectURL(stored);
+                    this.setWallpaper({kind: "upload", url: URL.createObjectURL(stored)});
                 } else if (typeof stored === "string" && stored.trim() !== "") {
-                    this.backgroundImage = stored;
+                    this.setWallpaper({kind: "upload", url: stored});
                 }
             } catch (e) {
                 console.error("Failed to load background image:", e);
@@ -265,14 +276,12 @@ export const useSettingsStore = defineStore("settings", {
                 await setItem(`style-preview-${style.id}`, previewBlob);
             }
 
-            // If there's a custom background image, save a copy for this style
-            const currentImage = this.backgroundImage;
-            if (currentImage?.startsWith("blob:")) {
-                fetch(currentImage)
-                    .then((r) => r.blob())
-                    .then((blob) => {
-                        setItem(`style-image-${style.id}`, blob);
-                    });
+            // An uploaded image gets its own copy for this style; an Unsplash photo
+            // stays a URL in the snapshot. Awaited on purpose: a style must never be
+            // saved without the image it depends on
+            if (this.wallpaper?.url?.startsWith("blob:")) {
+                const blob = await (await fetch(this.wallpaper.url)).blob();
+                await setItem(`style-image-${style.id}`, blob);
             }
 
             // ensure userStyles array exists
@@ -371,6 +380,12 @@ export const useSettingsStore = defineStore("settings", {
                 // the saved style's own snapshot and wallpaper are shared instead.
                 const snapshot = style ? JSON.parse(JSON.stringify(style.settings)) : this.getStyleSnapshot();
 
+                // An Unsplash photo must stay hotlinked (Unsplash API guidelines),
+                // so a style that uses one is never shared
+                if (snapshot.backgroundImageCredit) {
+                    return {success: false, error: "Styles with a daily wallpaper can't be shared."};
+                }
+
                 let blob = null;
                 let fileName = "background.jpg";
                 if (style) {
@@ -378,10 +393,12 @@ export const useSettingsStore = defineStore("settings", {
                     // The style's wallpaper copy lives in IndexedDB; fall back to its remote URL
                     blob = await getItem(`style-image-${style.id}`);
                     if (!blob && typeof style.settings.backgroundImage === "string" && style.settings.backgroundImage.trim()) {
-                        blob = await (await fetch(style.settings.backgroundImage)).blob();
+                        const response = await fetch(style.settings.backgroundImage);
+                        if (!response.ok) return {success: false, error: "Couldn't load this style's wallpaper"};
+                        blob = await response.blob();
                     }
-                } else if (this.backgroundImage) {
-                    blob = await (await fetch(this.backgroundImage)).blob();
+                } else if (this.wallpaper?.kind === "upload") {
+                    blob = await (await fetch(this.wallpaper.url)).blob();
                     fileName = this.backgroundImageFileName || fileName;
                 }
 
@@ -448,8 +465,27 @@ export const useSettingsStore = defineStore("settings", {
             storeInLocalStorage("wallpaper-colors", choice);
         },
         setDailyWallpaper(photo) {
-            this.dailyWallpaper = photo;
-            storeInLocalStorage("daily-wallpaper", photo ? JSON.stringify(photo) : null);
+            // Only the wallpaper on screen is kept, so the image an Unsplash photo replaces is gone for good
+            if (photo && this.wallpaper?.kind === "upload") {
+                removeItem("background-image");
+                this.setBackgroundImageFileName(null);
+            }
+            this.setWallpaper(photo ? {kind: "daily", ...photo} : null);
+        },
+        /**
+         * The wallpaper on screen: everything that asks which wallpaper is showing
+         * reads this one field. `{kind: "upload", url}` is the user's own image
+         * (kept in IndexedDB), `{kind: "daily", ...}` is an Unsplash photo (kept in
+         * localStorage; it rotates while daily wallpapers are on, and stays put as
+         * a fixed wallpaper otherwise).
+         * @param {Object|null} wallpaper
+         */
+        setWallpaper(wallpaper) {
+            if (this.wallpaper?.kind === "upload") {
+                URL.revokeObjectURL(this.wallpaper.url);
+            }
+            this.wallpaper = wallpaper;
+            storeInLocalStorage("daily-wallpaper", wallpaper?.kind === "daily" ? JSON.stringify(wallpaper) : null);
         },
         setLocation(location) {
             if (location?.lastUpdated && typeof location.lastUpdated === "string") {
@@ -463,9 +499,13 @@ export const useSettingsStore = defineStore("settings", {
 		    storeInLocalStorage("saved-version", version);
 		},
 		getStyleSnapshot() {
+		    const wallpaper = this.wallpaper;
 		    return {
-		        backgroundImage: this.backgroundImage?.startsWith("blob:") ? null : this.backgroundImage,
-		        backgroundImageFileName: this.backgroundImageFileName,
+		        // An uploaded image is kept as its own copy in IndexedDB (see createStyle);
+		        // an Unsplash photo stays a hotlinked URL that carries its credit
+		        backgroundImage: wallpaper?.kind === "daily" ? wallpaper.url : null,
+		        backgroundImageCredit: wallpaper?.kind === "daily" ? {...wallpaper.credit, download_location: wallpaper.download_location} : null,
+		        backgroundImageFileName: wallpaper?.kind === "upload" ? this.backgroundImageFileName : null,
 		        backgroundSize: this.backgroundSize,
 		        widgetBackground: this.widgetBackground,
 		        colors: JSON.parse(JSON.stringify(this.colors)),
@@ -480,7 +520,16 @@ export const useSettingsStore = defineStore("settings", {
 			// Applying a style is a manual design takeover, same as uploading
 			// an image: the daily rotation hands control back to the user.
 			this.setDailyWallpapers(false);
-			if (settings.backgroundImage !== undefined) {
+			if (settings.backgroundImageCredit && typeof settings.backgroundImage === "string") {
+		        // An Unsplash photo stays hotlinked (Unsplash API guidelines): it is applied
+		        // as a fixed photo with its credit, not downloaded like an uploaded image
+		        this.setDailyWallpaper({
+		            url: settings.backgroundImage,
+		            credit: settings.backgroundImageCredit,
+		            download_location: settings.backgroundImageCredit.download_location,
+		        });
+		        notifyWallpaperDownload(settings.backgroundImageCredit.download_location);
+		    } else if (settings.backgroundImage !== undefined) {
 		        await this.setBackgroundImage(settings.backgroundImage);
 		    }
 		    if (settings.backgroundImageFileName !== undefined)
@@ -1078,14 +1127,14 @@ function getLocation() {
 }
 
 /**
- * Return the applied daily wallpaper (or null) from localStorage.
- * @returns {{id: String, url: String, date: String, credit: Object}|null}
+ * Return the stored Unsplash wallpaper (or null) from localStorage.
+ * @returns {{kind: String, id: String, url: String, date: String, credit: Object}|null}
  */
-function getDailyWallpaper() {
+function getStoredWallpaper() {
     const photo = localStorage.getItem("daily-wallpaper");
     if (photo) {
         try {
-            return JSON.parse(photo);
+            return {kind: "daily", ...JSON.parse(photo)};
         } catch {
             return null;
         }
@@ -1099,7 +1148,7 @@ function getDailyWallpaper() {
  * @returns {Promise<Blob|File>} Resolves to a compressed JPEG Blob if resized, or the original File.
  */
 function processImage(file) {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
         // Never re-encode GIFs: the canvas resize flattens animation to a static frame
         if (file.type === "image/gif") {
             resolve(file);
@@ -1142,7 +1191,7 @@ function processImage(file) {
         };
         img.onerror = () => {
             URL.revokeObjectURL(img.src);
-            resolve(file);
+            reject(new Error("Image could not be decoded"));
         };
         img.src = URL.createObjectURL(file);
     });
