@@ -45,6 +45,7 @@
 
 <script>
 import {useSettingsStore} from "@/settings";
+import {buildWeatherUrl} from "@/utils/api";
 import {getWeatherIconPaths} from "@/utils/weatherIcons";
 import Widget from "./Widget.vue";
 
@@ -62,7 +63,13 @@ export default {
             weather: this.settingsStore.weeklyWeatherInfo,
             rotation: 0,
             days: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+            fetchSeq: 0,
         };
+    },
+    watch: {
+        "settingsStore.weatherLocation"() {
+            this.getWeeklyWeatherInfo(true);
+        },
     },
     computed: {
         isFahrenheit() {
@@ -76,8 +83,8 @@ export default {
         weatherPaths(code) {
             return getWeatherIconPaths(code);
         },
-        async getWeeklyWeatherInfo() {
-            if (this.settingsStore.weeklyWeatherInfo?.lastUpdated) {
+        async getWeeklyWeatherInfo(force = false) {
+            if (!force && this.settingsStore.weeklyWeatherInfo?.lastUpdated) {
                 // compare this.settingsStore.weeklyWeatherInfo.lastUpdated with current time and check if 3 hours passed
                 const now = new Date();
                 const diff = now - this.settingsStore.weeklyWeatherInfo.lastUpdated;
@@ -86,9 +93,11 @@ export default {
                 if (diff <= 10_800_000) return;
             }
 
+            const seq = ++this.fetchSeq;
             try {
-                const response = await fetch("https://cool-tab-api.vercel.app/api/weekly-weather");
-                if (response.ok) {
+                const url = buildWeatherUrl("weekly-weather", this.settingsStore.weatherLocation);
+                const response = await fetch(url);
+                if (response.ok && seq === this.fetchSeq) {
                     const data = await response.json();
                     data.lastUpdated = new Date().toISOString();
                     this.weather = data;

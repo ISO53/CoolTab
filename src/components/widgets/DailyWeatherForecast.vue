@@ -38,6 +38,7 @@
 <script>
 import Widget from "./Widget.vue";
 import { useSettingsStore } from "@/settings";
+import { buildWeatherUrl } from "@/utils/api";
 import { formatEpochTime } from "@/utils/time";
 
 export default {
@@ -53,7 +54,13 @@ export default {
         return {
             weather: this.settingsStore.currentWeatherInfo,
             rotation: 0,
+            fetchSeq: 0,
         };
+	},
+	watch: {
+		"settingsStore.weatherLocation"() {
+			this.getCurrentWeatherInfo(true);
+		},
 	},
 	computed: {
 		sunriseDisplay() {
@@ -87,8 +94,8 @@ export default {
             const date = new Date(epochMs);
             return date.getHours() * 60 + date.getMinutes();
 		},
-        async getCurrentWeatherInfo() {
-            if (this.settingsStore.currentWeatherInfo?.lastUpdated) {
+        async getCurrentWeatherInfo(force = false) {
+            if (!force && this.settingsStore.currentWeatherInfo?.lastUpdated) {
                 // compare this.settingsStore.currentWeatherInfo.lastUpdated with current time and check if 1 hour passed
                 const now = new Date();
                 const diff = now - this.settingsStore.currentWeatherInfo.lastUpdated;
@@ -97,20 +104,26 @@ export default {
                 if (diff <= 3_600_000) return;
             }
 
+            const seq = ++this.fetchSeq;
             try {
-                const response = await fetch("https://cool-tab-api.vercel.app/api/current-weather");
-                if (response.ok) {
+                const url = buildWeatherUrl("current-weather", this.settingsStore.weatherLocation);
+                const response = await fetch(url);
+                if (response.ok && seq === this.fetchSeq) {
                     const data = await response.json();
-                    this.weather.sunrise_epoch = data.sunrise_epoch;
-                    this.weather.sunset_epoch = data.sunset_epoch;
-					this.weather.temperature_f = `${data.temp_f}°`;
-                    this.weather.temperature_c = `${data.temp_c}°`;
-                    this.weather.country = data.country;
-                    this.weather.city = data.city;
-                    this.weather.lastUpdated = new Date().toISOString();
+                    const updated = {
+                        ...this.weather,
+                        sunrise_epoch: data.sunrise_epoch,
+                        sunset_epoch: data.sunset_epoch,
+                        temperature_f: `${data.temp_f}°`,
+                        temperature_c: `${data.temp_c}°`,
+                        country: data.country,
+                        city: data.city,
+                        lastUpdated: new Date().toISOString(),
+                    };
 
+                    this.weather = updated;
                     this.calculateRotation();
-                    this.settingsStore.setCurrentWeatherInfo(this.weather);
+                    this.settingsStore.setCurrentWeatherInfo(updated);
                 }
             } catch (error) {
                 console.error("Error fetching weather data:", error);

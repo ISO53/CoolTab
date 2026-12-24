@@ -17,6 +17,7 @@
 				<div class="setting-control">
 					<FileChooser v-if="row.type === 'file'" />
 					<StockSearch v-else-if="row.type === 'stocks'" :model-value="settingsStore.stock.tickers" :on-select="(tickers) => row.set(settingsStore, tickers)" />
+					<LocationSearch v-else-if="row.type === 'location'" :model-value="row.get(settingsStore)" :on-select="(loc) => row.set(settingsStore, loc)" />
 					<Toggle v-else-if="row.type === 'toggle'" :model-value="row.get(settingsStore)" :on-select="(value) => row.set(settingsStore, value)" />
 					<DropdownSelect v-else-if="row.type === 'dropdown'" :model-value="row.get(settingsStore)" :values="row.values" :on-select="(value) => row.set(settingsStore, value)" />
 					<NumberPicker v-else-if="row.type === 'counter'" :model-value="row.get(settingsStore)" :min="row.min" :max="row.max" :step="row.step" :on-select="(value) => row.set(settingsStore, value)" />
@@ -32,6 +33,7 @@
 import FileChooser from "./FileChooser.vue";
 import DropdownSelect from "./DropdownSelect.vue";
 import StockSearch from "./StockSearch.vue";
+import LocationSearch from "./LocationSearch.vue";
 import StockGuidePopup from "./StockGuidePopup.vue";
 import NumberPicker from "./NumberPicker.vue";
 import Toggle from "./Toggle.vue";
@@ -182,6 +184,15 @@ const SETTINGS_GROUPS = [
 	],
 	[
 		{
+			title: "Weather Location",
+			description: "Detect your location automatically or pick a city for the weather widgets.",
+			type: "location",
+			get: (s) => s.weatherLocation,
+			set: (s, loc) => s.setWeatherLocation(loc),
+		},
+	],
+	[
+		{
 			title: "Time Format",
 			description: "Use 12-hour or 24-hour time.",
 			type: "dropdown",
@@ -222,6 +233,7 @@ export default {
 		FileChooser,
 		DropdownSelect,
 		StockSearch,
+		LocationSearch,
 		StockGuidePopup,
 		NumberPicker,
 		Toggle,
