@@ -20,7 +20,7 @@
 					class="survey-card"
 					key="form"
 				>
-					<form @submit.prevent="submitFeedback">
+					<form novalidate @submit.prevent="submitFeedback">
 						<div class="survey-section">
 							<h2 class="section-title font-outfit">
 								Why did you uninstall CoolTab?
@@ -96,7 +96,34 @@
 							</div>
 						</div>
 
-						<div v-if="errorMsg" class="error-banner">
+						<div class="email-section">
+							<label for="feedback-email" class="email-label font-outfit">
+								Email address <span class="optional-tag">(optional)</span>
+							</label>
+							<p id="feedback-email-hint" class="email-hint">
+								Leave your email if you'd like us to follow up on your feedback.
+							</p>
+							<input
+								id="feedback-email"
+								ref="emailInput"
+								v-model="email"
+								name="email"
+								type="email"
+								class="email-input"
+								placeholder="you@example.com"
+								autocomplete="email"
+								autocorrect="off"
+								autocapitalize="none"
+								spellcheck="false"
+								enterkeyhint="done"
+								maxlength="254"
+								aria-describedby="feedback-email-hint"
+								:aria-invalid="emailInvalid ? 'true' : undefined"
+								@input="onEmailInput"
+							/>
+						</div>
+
+						<div v-if="errorMsg" class="error-banner" role="alert">
 							{{ errorMsg }}
 						</div>
 
@@ -143,9 +170,16 @@
 							Feedback Submitted
 						</h2>
 						<p class="success-desc">
-							Thank you for sharing your experience. We appreciate
-							your feedback and will use it to make CoolTab
-							better.
+							<template v-if="submittedEmail">
+								Thank you for sharing your experience. We appreciate
+								your feedback and will follow up at {{ submittedEmail }}
+								if needed.
+							</template>
+							<template v-else>
+								Thank you for sharing your experience. We appreciate
+								your feedback and will use it to make CoolTab
+								better.
+							</template>
 						</p>
 						<div class="success-actions">
 							<a
@@ -175,7 +209,22 @@ const submitted = ref(false);
 const submitting = ref(false);
 const selectedOptions = ref([]);
 const optionDetails = ref({});
+const email = ref("");
+const submittedEmail = ref("");
+const emailInvalid = ref(false);
+const emailInput = ref(null);
 const errorMsg = ref("");
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const onEmailInput = () => {
+	if (emailInvalid.value) {
+		emailInvalid.value = false;
+		if (errorMsg.value.toLowerCase().includes("email")) {
+			errorMsg.value = "";
+		}
+	}
+};
 
 const surveyOptions = [
 	{
@@ -238,6 +287,15 @@ const submitFeedback = async () => {
 		return;
 	}
 
+	const trimmedEmail = email.value.trim();
+	if (trimmedEmail && !EMAIL_PATTERN.test(trimmedEmail)) {
+		emailInvalid.value = true;
+		errorMsg.value = "Please enter a valid email address or leave it blank.";
+		emailInput.value?.focus();
+		return;
+	}
+
+	emailInvalid.value = false;
 	submitting.value = true;
 	errorMsg.value = "";
 
@@ -256,16 +314,19 @@ const submitFeedback = async () => {
 		};
 	});
 
+	const payload = {
+		options: mappedOptions,
+		optionDetails: optionDetailsPayload,
+		...(trimmedEmail ? { email: trimmedEmail } : {}),
+	};
+
 	try {
 		const response = await fetch("https://cool-tab-api.vercel.app/api/uninstall-feedback", {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json"
 			},
-			body: JSON.stringify({
-				options: mappedOptions,
-				optionDetails: optionDetailsPayload
-			})
+			body: JSON.stringify(payload)
 		});
 
 		if (!response.ok) {
@@ -273,6 +334,7 @@ const submitFeedback = async () => {
 			throw new Error(errData.msg || "Failed to submit feedback. Please try again.");
 		}
 
+		submittedEmail.value = trimmedEmail;
 		submitted.value = true;
 	} catch (err) {
 		errorMsg.value = err.message || "An unexpected network error occurred.";
@@ -506,6 +568,62 @@ const submitFeedback = async () => {
 		opacity: 1;
 		transform: translateY(0);
 	}
+}
+
+.email-section {
+	display: flex;
+	flex-direction: column;
+	margin-bottom: 28px;
+}
+
+.email-label {
+	font-size: 1.05rem;
+	font-weight: 600;
+	color: #ffffff;
+	margin-bottom: 4px;
+}
+
+.optional-tag {
+	font-size: 0.85rem;
+	font-weight: 400;
+	color: var(--text-muted);
+}
+
+.email-hint {
+	font-size: 0.85rem;
+	color: var(--text-muted);
+	margin: 0 0 12px 0;
+	line-height: 1.45;
+}
+
+.email-input {
+	width: 100%;
+	min-height: 48px;
+	padding: 12px 14px;
+	border-radius: 10px;
+	background: rgba(0, 0, 0, 0.3);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	color: #ffffff;
+	font: inherit;
+	font-size: max(1rem, 1em);
+	box-sizing: border-box;
+	transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.email-input::placeholder {
+	color: rgba(255, 255, 255, 0.3);
+}
+
+.email-input:focus-visible {
+	outline: 2px solid rgba(255, 255, 255, 0.45);
+	outline-offset: 2px;
+	border-color: rgba(255, 255, 255, 0.3);
+	box-shadow: 0 0 20px rgba(255, 255, 255, 0.04);
+}
+
+.email-input:user-invalid,
+.email-input[aria-invalid="true"] {
+	border-color: rgba(239, 68, 68, 0.5);
 }
 
 .error-banner {
