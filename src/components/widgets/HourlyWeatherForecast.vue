@@ -83,6 +83,7 @@
 
 <script>
 import {useSettingsStore} from "@/settings";
+import {buildWeatherUrl} from "@/utils/api";
 import Widget from "./Widget.vue";
 import {formatEpochTime} from "@/utils/time";
 
@@ -100,7 +101,13 @@ export default {
             weather: this.settingsStore.hourlyWeatherInfo,
             activeMetric: 'temp',
             metricRotationInterval: null,
+            fetchSeq: 0,
         };
+    },
+    watch: {
+        "settingsStore.weatherLocation"() {
+            this.getHourlyWeatherInfo(true);
+        },
     },
     computed: {
         activeYKey() {
@@ -203,16 +210,18 @@ export default {
         this.stopRotation();
     },
     methods: {
-        async getHourlyWeatherInfo() {
-            if (this.settingsStore.hourlyWeatherInfo?.lastUpdated) {
+        async getHourlyWeatherInfo(force = false) {
+            if (!force && this.settingsStore.hourlyWeatherInfo?.lastUpdated) {
                 const now = new Date();
                 const diff = now - this.settingsStore.hourlyWeatherInfo.lastUpdated;
                 if (diff <= 3600000) return;
             }
 
+            const seq = ++this.fetchSeq;
             try {
-                const response = await fetch("https://cool-tab-api.vercel.app/api/hourly-weather");
-                if (response.ok) {
+                const url = buildWeatherUrl("hourly-weather", this.settingsStore.weatherLocation);
+                const response = await fetch(url);
+                if (response.ok && seq === this.fetchSeq) {
                     const data = await response.json();
                     data.lastUpdated = new Date().toISOString();
                     this.weather = data;

@@ -36,6 +36,7 @@ export const useSettingsStore = defineStore("settings", {
         dailyWallpapers: getBooleanSetting("daily-wallpapers", false),
         wallpaperColors: localStorage.getItem("wallpaper-colors") || "Follow wallpaper",
 		location: getLocation(),
+		weatherLocation: getWeatherLocation(),
 		onboarding: localStorage.getItem("onboarding") || "Enabled",
 		timeFormat: localStorage.getItem("time-format") || getDefaultTimeFormat(),
 		temperatureUnit: localStorage.getItem("temperature-unit") || "Celsius",
@@ -493,6 +494,44 @@ export const useSettingsStore = defineStore("settings", {
             }
             this.location = location;
             storeInLocalStorage("location", JSON.stringify(location));
+		},
+		setWeatherLocation(loc) {
+			const normalized =
+				loc && Number.isFinite(Number(loc.lat)) && Number.isFinite(Number(loc.lon)) && loc.name
+					? {
+						id: loc.id ?? null,
+						name: String(loc.name).trim(),
+						region: loc.region ? String(loc.region).trim() : "",
+						country: loc.country ? String(loc.country).trim() : "",
+						lat: Number(loc.lat),
+						lon: Number(loc.lon),
+					}
+					: null;
+
+			const prev = this.weatherLocation;
+			const unchanged =
+				prev === normalized ||
+				(prev !== null &&
+					normalized !== null &&
+					prev.lat === normalized.lat &&
+					prev.lon === normalized.lon &&
+					prev.name === normalized.name);
+			if (unchanged) return;
+
+			this.weatherLocation = normalized;
+			storeInLocalStorage("weather-location", normalized ? JSON.stringify(normalized) : null);
+
+			// Clear cached weather timestamps so mounted and unmounted widgets
+			// immediately refresh for the newly selected location.
+			if (this.currentWeatherInfo) {
+				this.setCurrentWeatherInfo({...this.currentWeatherInfo, lastUpdated: null});
+			}
+			if (this.hourlyWeatherInfo) {
+				this.setHourlyWeatherInfo({...this.hourlyWeatherInfo, lastUpdated: null});
+			}
+			if (this.weeklyWeatherInfo) {
+				this.setWeeklyWeatherInfo({...this.weeklyWeatherInfo, lastUpdated: null});
+			}
 		},
 		setSavedVersion(version) {
 		    this.savedVersion = version;
@@ -1124,6 +1163,37 @@ function getLocation() {
     }
 
     return def;
+}
+
+/**
+ * Returns the user's manual weather location override, or null for Automatic (IP).
+ * @returns {{id: Number|null, name: String, region: String, country: String, lat: Number, lon: Number}|null}
+ */
+function getWeatherLocation() {
+    const raw = localStorage.getItem("weather-location");
+    if (!raw) return null;
+    try {
+        const parsed = JSON.parse(raw);
+        if (
+            parsed &&
+            typeof parsed.name === "string" &&
+            parsed.name.trim() &&
+            Number.isFinite(Number(parsed.lat)) &&
+            Number.isFinite(Number(parsed.lon))
+        ) {
+            return {
+                id: parsed.id ?? null,
+                name: parsed.name.trim(),
+                region: typeof parsed.region === "string" ? parsed.region.trim() : "",
+                country: typeof parsed.country === "string" ? parsed.country.trim() : "",
+                lat: Number(parsed.lat),
+                lon: Number(parsed.lon),
+            };
+        }
+    } catch {
+        return null;
+    }
+    return null;
 }
 
 /**
