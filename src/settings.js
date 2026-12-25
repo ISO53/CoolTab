@@ -29,6 +29,7 @@ export const useSettingsStore = defineStore("settings", {
         savedVersion: getSavedVersion(),
         releaseNotes: null,
         showUpdatePopup: false,
+        showFeedbackPopup: false,
         userStyles: getUserStyles(),
         todoItems: getTodoItems(),
         todoMaxTasks: parseInt(localStorage.getItem("todo-max-tasks")) || 25,
@@ -248,7 +249,13 @@ export const useSettingsStore = defineStore("settings", {
             this.setSavedVersion(this.currentVersion);
             this.showUpdatePopup = false;
         },
-        async checkVersionOnStart() {
+        dismissFeedbackPopup() {
+            const state = getFeedbackPromptState();
+            state.dismissed = true;
+            storeInLocalStorage("feedback-prompt", JSON.stringify(state));
+            this.showFeedbackPopup = false;
+        },
+        checkVersionOnStart() {
             // Compare savedVersion and currentVersion; if current > saved, show popup
             try {
                 const cur = this.currentVersion || "0.0.0";
@@ -257,6 +264,36 @@ export const useSettingsStore = defineStore("settings", {
                     // updated
                     this.showUpdatePopup = true;
                 }
+            } catch {
+                // ignore errors; don't block startup
+            }
+        },
+        checkFeedbackPromptOnStart() {
+            // Track distinct local calendar days of CoolTab use; prompt once after 20 active days
+            try {
+                const state = getFeedbackPromptState();
+                if (state.dismissed) return;
+
+                const today = getLocalDateKey();
+                if (state.lastDay !== today) {
+                    state.days += 1;
+                    state.lastDay = today;
+                    storeInLocalStorage("feedback-prompt", JSON.stringify(state));
+                }
+
+                if (state.days < 20 || this.showUpdatePopup || this.onboarding === "Enabled") {
+                    return;
+                }
+
+                if (state.impressions >= 5) {
+                    state.dismissed = true;
+                    storeInLocalStorage("feedback-prompt", JSON.stringify(state));
+                    return;
+                }
+
+                state.impressions += 1;
+                storeInLocalStorage("feedback-prompt", JSON.stringify(state));
+                this.showFeedbackPopup = true;
             } catch {
                 // ignore errors; don't block startup
             }
@@ -1221,6 +1258,33 @@ function getStoredWallpaper() {
         }
     }
     return null;
+}
+
+function getLocalDateKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+}
+
+function getFeedbackPromptState() {
+    const raw = localStorage.getItem("feedback-prompt");
+    if (raw) {
+        try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+                return {
+                    days: Number.isFinite(parsed.days) ? parsed.days : 0,
+                    lastDay: typeof parsed.lastDay === "string" ? parsed.lastDay : null,
+                    impressions: Number.isFinite(parsed.impressions) ? parsed.impressions : 0,
+                    dismissed: Boolean(parsed.dismissed),
+                };
+            }
+        } catch {
+            // fall through to default
+        }
+    }
+    return {days: 0, lastDay: null, impressions: 0, dismissed: false};
 }
 
 /**

@@ -16,6 +16,7 @@ import StylePage from './views/StylePage.vue'
 import BenchmarkPage from './views/BenchmarkPage.vue'
 import ReleasesPage from './views/ReleasesPage.vue'
 import UninstallPage from './views/UninstallPage.vue'
+import FeedbackPage from './views/FeedbackPage.vue'
 import { useNavigation } from './navigation'
 
 const { currentComponent } = useNavigation()
@@ -25,7 +26,8 @@ const components = {
   StylePage,
   BenchmarkPage,
   ReleasesPage,
-  UninstallPage
+  UninstallPage,
+  FeedbackPage
 }
 </script>
 

@@ -2,7 +2,16 @@
     <div class="app">
         <Background />
         <Sidebar v-if="sidebarMounted" :open="sidebarOpen" @close="sidebarOpen = false" />
-        <NewFeaturesPanel />
+        <Toast
+            :visible="activeToast.visible"
+            :message="activeToast.message"
+            :action-label="activeToast.actionLabel"
+            :action-href="activeToast.actionHref"
+            :dismissible="activeToast.dismissible"
+            :duration="activeToast.duration"
+            @action="dismissActiveToast"
+            @dismiss="dismissActiveToast"
+        />
         <Onboarding @start-tour="preloadSidebar" />
         <WallpaperCredit />
         <Buttons
@@ -43,7 +52,7 @@ import Stock from "./components/widgets/Stock.vue";
 import LargeStock from "./components/widgets/LargeStock.vue";
 import QuickLinks from "./components/widgets/QuickLinks.vue";
 import WeeklyWeatherForecast from "./components/widgets/WeeklyWeatherForecast.vue";
-import NewFeaturesPanel from "./components/ui/NewFeaturesPanel.vue";
+import Toast from "./components/ui/Toast.vue";
 import Buttons from "./components/ui/Buttons.vue";
 import TodoList from "./components/widgets/TodoList.vue";
 import HourlyWeatherForecast from "./components/widgets/HourlyWeatherForecast.vue";
@@ -68,6 +77,8 @@ export default {
     beforeMount() {
         this.updateCSSVariables();
         this.settingsStore.loadWallpaper();
+        this.settingsStore.checkVersionOnStart();
+        this.settingsStore.checkFeedbackPromptOnStart();
     },
     mounted() {
         // Daily wallpaper rotation runs async after paint; on most days this
@@ -90,7 +101,7 @@ export default {
         LargeStock,
         QuickLinks,
         WeeklyWeatherForecast,
-        NewFeaturesPanel,
+        Toast,
         Buttons,
         TodoList,
         HourlyWeatherForecast,
@@ -106,7 +117,50 @@ export default {
             sidebarMounted: false,
         };
     },
+    computed: {
+        activeToast() {
+            if (this.settingsStore.showUpdatePopup) {
+                return {
+                    type: "update",
+                    visible: true,
+                    message: "CoolTab has been successfully updated!",
+                    actionLabel: "See changes",
+                    actionHref: "https://iso53.github.io/CoolTab/releases/",
+                    dismissible: false,
+                    duration: 3000,
+                };
+            }
+            if (this.settingsStore.showFeedbackPopup) {
+                const v = encodeURIComponent(this.settingsStore.currentVersion);
+                return {
+                    type: "feedback",
+                    visible: true,
+                    message: "Enjoying CoolTab? Help shape what's next.",
+                    actionLabel: "Give feedback",
+                    actionHref: `https://iso53.github.io/CoolTab/feedback/?v=${v}`,
+                    dismissible: true,
+                    duration: 0,
+                };
+            }
+            return {
+                type: null,
+                visible: false,
+                message: "",
+                actionLabel: "",
+                actionHref: "",
+                dismissible: false,
+                duration: 0,
+            };
+        },
+    },
     methods: {
+        dismissActiveToast() {
+            if (this.activeToast.type === "update") {
+                this.settingsStore.dismissUpdatePopup();
+            } else if (this.activeToast.type === "feedback") {
+                this.settingsStore.dismissFeedbackPopup();
+            }
+        },
         toggleEditArea() {
             this.editing = !this.editing;
         },

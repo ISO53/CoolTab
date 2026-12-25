@@ -40,7 +40,10 @@
             </ul>
         </div>
 
-        <FloatingButton class="tour" icon="tour" label="Take a tour" @click="startTour" />
+        <div class="floating-actions">
+            <FloatingButton class="feedback-btn" small icon="feedback" label="Feedback" @click="openFeedback" />
+            <FloatingButton icon="tour" label="Take a tour" @click="startTour" />
+        </div>
     </div>
 </template>
 
@@ -61,6 +64,11 @@ export default {
         };
     },
     methods: {
+		openFeedback() {
+			this.settingsStore.dismissFeedbackPopup();
+			const url = `https://iso53.github.io/CoolTab/feedback/?v=${encodeURIComponent(this.appVersion)}`;
+			window.open(url, "_blank", "noopener,noreferrer");
+		},
 		startTour() {
 			// Close the sidebar first
 			document.querySelector(".sidebar-close-btn").click();
@@ -162,11 +170,17 @@ export default {
     text-decoration: none;
 }
 
-.tour {
-    /* Anchored to the tab itself: the 18px insets match the tab's horizontal
-       padding, so the right edge sits on the content edge with equal spacing */
+.floating-actions {
     position: absolute;
     bottom: 18px;
     right: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.feedback-btn {
+    margin-right: 4px;
 }
 </style>
