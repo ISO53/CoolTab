@@ -43,6 +43,13 @@ export const routes = [
     description: 'Share optional feedback to help improve CoolTab.',
     noindex: true,
   },
+  {
+    path: '/feedback',
+    component: 'FeedbackPage',
+    title: 'Share Feedback — CoolTab',
+    description: 'Rate your CoolTab experience and help shape upcoming widgets and features.',
+    noindex: true,
+  },
 ]
 
 // pageUrl('/style') -> 'https://iso53.github.io/CoolTab/style/'
