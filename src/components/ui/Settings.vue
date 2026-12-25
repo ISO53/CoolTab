@@ -119,9 +119,9 @@ const SETTINGS_GROUPS = [
 	[
 		{
 			title: "Analog Clock Style",
-			description: "Choose between classic or minimal clock styles.",
+			description: "Choose between minimal, classic, or antique clock styles.",
 			type: "dropdown",
-			values: ["Minimal", "Classic"],
+			values: ["Minimal", "Classic", "Antique"],
 			get: (s) => s.analogClockStyle,
 			set: (s, value) => s.setAnalogClockStyle(value),
 		},
