@@ -3,6 +3,7 @@ import pkg from "../package.json";
 import {getItem, setItem, removeItem} from "./utils/db";
 import {normalizeUrl, frecencyRank} from "./utils/omnibox";
 import {notifyWallpaperDownload} from "./utils/dailyWallpaper";
+import {getPaletteColors} from "./utils/colorPaletteData";
 
 export const useSettingsStore = defineStore("settings", {
     state: () => ({
@@ -17,10 +18,10 @@ export const useSettingsStore = defineStore("settings", {
         stock: getStock(),
         quickLinks: getQuickLinks(),
         widgets: getWidgets(),
-        widgetAreaColumns: parseInt(localStorage.getItem("widget-area-columns")) || 33,
+        widgetAreaColumns: parseInt(localStorage.getItem("widget-area-columns")) || 29,
         weeklyWeatherInfo: getWeeklyWeatherInfo(),
         hourlyWeatherInfo: getHourlyWeatherInfo(),
-        widgetBackground: localStorage.getItem("widget-background") || "Color",
+        widgetBackground: localStorage.getItem("widget-background") || "Blur",
         colors: getColors(),
         colorPalette: getColorPalette(),
         theme: localStorage.getItem("theme") || getColorPalette().theme,
@@ -31,10 +32,10 @@ export const useSettingsStore = defineStore("settings", {
         userStyles: getUserStyles(),
         todoItems: getTodoItems(),
         todoMaxTasks: parseInt(localStorage.getItem("todo-max-tasks")) || 25,
-        analogClockStyle: localStorage.getItem("analog-clock-style") || "Minimal",
+        analogClockStyle: localStorage.getItem("analog-clock-style") || "Classic",
         largeStockRange: localStorage.getItem("large-stock-range") || "1D",
-        dailyWallpapers: getBooleanSetting("daily-wallpapers", false),
-        wallpaperColors: localStorage.getItem("wallpaper-colors") || "Follow wallpaper",
+        dailyWallpapers: getBooleanSetting("daily-wallpapers", !localStorage.getItem("background-image-file-name")),
+        wallpaperColors: localStorage.getItem("wallpaper-colors") || "Keep my palette",
 		location: getLocation(),
 		weatherLocation: getWeatherLocation(),
 		onboarding: localStorage.getItem("onboarding") || "Enabled",
@@ -751,13 +752,30 @@ function getStock() {
     return def;
 }
 
+function getDefaultQuickLinksOrientation() {
+    const widgets = localStorage.getItem("widgets");
+    if (widgets) {
+        try {
+            const ql = JSON.parse(widgets)?.find((w) => w?.name === "QuickLinks");
+            if (ql?.resize === "horizontal") return "Horizontal";
+            if (ql?.resize === "vertical") return "Vertical";
+            if (Number.isFinite(ql?.width) && Number.isFinite(ql?.height)) {
+                return ql.height > ql.width ? "Vertical" : "Horizontal";
+            }
+        } catch {
+            // Fall through to new default
+        }
+    }
+    return "Vertical";
+}
+
 /**
  * @returns {{orientation: String, grayscale: Boolean}}
  */
 function getQuickLinks() {
     const quickLinks = localStorage.getItem("quick-links");
     const def = {
-        orientation: "Horizontal",
+        orientation: getDefaultQuickLinksOrientation(),
         grayscale: true,
     };
 
@@ -784,30 +802,30 @@ function getWidgets() {
     const def = [
 		{
 			name: "SearchBar",
-			x: 17,
-			y: 7,
-			width: 7,
+			x: 14,
+			y: 6,
+			width: 10,
 			height: 1,
 			resize: "horizontal",
 			selected: true,
 		},
 		{
 			name: "QuickLinks",
-			x: 0,
-			y: 13,
-			width: 8,
-			height: 1,
-			resize: "horizontal",
+			x: 5,
+			y: 0,
+			width: 1,
+			height: 12,
+			resize: "vertical",
 			selected: true,
 		},
 		{
 			name: "Calendar",
 			x: 29,
-			y: 0,
+			y: 9,
 			width: 4,
 			height: 4,
 			resize: "square",
-			selected: true,
+			selected: false,
 		},
 		{
 			name: "MonthlyCalendar",
@@ -816,12 +834,12 @@ function getWidgets() {
 			width: 4,
 			height: 4,
 			resize: "square",
-			selected: true,
+			selected: false,
 		},
 		{
 			name: "AnalogClock",
-			x: 9,
-			y: 7,
+			x: 7,
+			y: 0,
 			width: 7,
 			height: 7,
 			resize: "square",
@@ -829,34 +847,34 @@ function getWidgets() {
 		},
 		{
 			name: "DailyWeatherForecast",
-			x: 29,
-			y: 5,
+			x: 10,
+			y: 4,
 			width: 4,
 			height: 4,
 			resize: "square",
-			selected: true,
+			selected: false,
 		},
 		{
 			name: "DigitalClock",
-			x: 24,
+			x: 29,
 			y: 0,
 			width: 4,
 			height: 4,
 			resize: "square",
-			selected: true,
+			selected: false,
 		},
 		{
 			name: "Stock",
-			x: 25,
-			y: 5,
+			x: 26,
+			y: 4,
 			width: 3,
 			height: 3,
 			resize: "square",
-			selected: true,
+			selected: false,
 		},
 		{
 			name: "WeeklyWeatherForecast",
-			x: 0,
+			x: 7,
 			y: 8,
 			width: 8,
 			height: 4,
@@ -865,39 +883,39 @@ function getWidgets() {
 		},
 		{
 			name: "HourlyWeatherForecast",
-			x: 17,
-			y: 9,
-			width: 10,
-			height: 5,
+			x: 16,
+			y: 8,
+			width: 8,
+			height: 4,
 			resize: "2/1",
 			selected: true,
 		},
 		{
 			name: "TodoList",
-			x: 8,
-			y: 0,
+			x: 7,
+			y: 2,
 			width: 3,
 			height: 6,
 			resize: "1/2",
-			selected: true,
+			selected: false,
 		},
 		{
 			name: "LargeStock",
-			x: 12,
+			x: 15,
 			y: 0,
-			width: 11,
-			height: 6,
+			width: 9,
+			height: 5,
 			resize: "2/1",
 			selected: true,
 		},
 		{
 			name: "Location",
 			x: 0,
-			y: 0,
+			y: 1,
 			width: 7,
 			height: 7,
 			resize: "square",
-			selected: true,
+			selected: false,
 		},
 	];
 
@@ -1025,15 +1043,7 @@ function getHourlyWeatherInfo() {
  **/
 function getColors() {
     const colors = localStorage.getItem("colors");
-    const def = {
-        color_primary_text: "#fafafa",
-        color_secondary_text: "#c8c8c8",
-        color_tertiary_text: "#646464",
-        color_primary_background: "#000000",
-        color_secondary_background: "#141414",
-        color_tertiary_background: "#4b4b4b",
-        color_border_line: "#323232",
-    };
+    const def = {...getPaletteColors("Gray", "Dark")};
 
     let parsed = null;
     if (colors) {
@@ -1056,6 +1066,7 @@ function getColors() {
 function getColorPalette() {
     const palette = localStorage.getItem("color-palette");
     const def = {
+        color: "Gray",
         theme: "Dark",
     };
 
