@@ -65,6 +65,7 @@ export default {
     },
     methods: {
 		openFeedback() {
+			this.settingsStore.dismissFeedbackPopup();
 			const url = `https://iso53.github.io/CoolTab/feedback/?v=${encodeURIComponent(this.appVersion)}`;
 			window.open(url, "_blank", "noopener,noreferrer");
 		},
