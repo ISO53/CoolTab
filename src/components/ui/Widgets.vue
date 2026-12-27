@@ -47,7 +47,7 @@ const WIDGET_GROUPS = [
 		{
 			name: "AnalogClock",
 			title: "Analog Clock",
-			description: "Classic round clock face with Minimal and Classic styles.",
+			description: "Classic round clock face with Minimal, Classic and Antique styles.",
 		},
 		{
 			name: "DigitalClock",
