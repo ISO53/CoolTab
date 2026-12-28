@@ -17,11 +17,9 @@ import widgetsVideo from '../assets/videos/Widgets-Video.webm';
         <div class="widgets-overlay"></div>
         <div class="container widgets-content">
             <div class="text-wrapper">
-                <p class="fig-label">Live Widgets</p>
                 <h2 class="widgets-title">A Widget for Everything</h2>
                 <p class="widgets-subtitle">
-                    Experience your actual dashboard widgets in action.
-                    From real-time stock tracking to weather forecasts and smart calendars—all seamlessly integrated into your new tab.
+                    Choose from clocks, weather forecasts, stock charts, calendars, to-do lists, search, quick links, and a 3D globe. Keep your tab minimal with one or two widgets, or arrange a full dashboard around your daily workflow.
                 </p>
             </div>
         </div>
@@ -74,10 +72,6 @@ import widgetsVideo from '../assets/videos/Widgets-Video.webm';
 
 .text-wrapper {
     max-width: 480px;
-}
-
-.fig-label {
-    margin-bottom: 16px;
 }
 
 .widgets-title {
