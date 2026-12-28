@@ -6,7 +6,6 @@ import HeroCanvas from './HeroCanvas.vue';
     <section class="hero">
         <div class="container hero-layout">
             <div class="hero-inner">
-                <p class="hero-eyebrow fig-label">New Tab Extension</p>
                 <h1 class="hero-title">Just a new tab,<br />but cooler.</h1>
                 <p class="hero-subtitle">
                     Customize your browser's new tab with brand new widgets, interactive themes, and seamless productivity tools.
