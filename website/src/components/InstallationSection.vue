@@ -1,7 +1,6 @@
 <template>
     <section id="install" class="install-section container">
         <div class="header">
-            <p class="fig-label">Get Started</p>
             <h2>Install CoolTab</h2>
             <p>Available for all major browsers.</p>
         </div>
