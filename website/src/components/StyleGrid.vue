@@ -2,22 +2,24 @@
     <div class="style-grid">
         <div v-if="loading" class="loading">Loading styles...</div>
         <template v-else>
-            <div
-                v-for="style in styles"
+            <article
+                v-for="(style, index) in styles"
                 :key="style._id"
                 class="style-card"
-                :class="{ 'style-card--large': style.isLarge }"
+                :class="getBentoClass(index)"
             >
-                <div class="image-container">
-                    <img :src="style.preview" :alt="`${style.name} — CoolTab community theme`" class="style-image" loading="lazy" decoding="async" />
-                    <div class="card-overlay">
-                        <div class="info-glass">
-                            <h3>{{ style.name }}</h3>
-                            <p>{{ formatDate(style.createdAt) }}</p>
-                        </div>
-                    </div>
+                <img
+                    :src="style.preview"
+                    :alt="`${style.name} - CoolTab community theme`"
+                    class="style-image"
+                    loading="lazy"
+                    decoding="async"
+                />
+                <div class="card-overlay">
+                    <strong>{{ style.name }}</strong>
+                    <span>{{ formatDate(style.createdAt) }}</span>
                 </div>
-            </div>
+            </article>
 
             <div v-if="loadingMore" class="loading">Loading more styles...</div>
         </template>
@@ -34,7 +36,7 @@
 </template>
 
 <script setup>
-import {ref, nextTick, onMounted, onBeforeUnmount} from "vue";
+import { ref, nextTick, onMounted, onBeforeUnmount } from "vue";
 
 const API_URL = "https://cool-tab-api.vercel.app/api/get-styles";
 const PAGE_SIZE = 12;
@@ -47,6 +49,27 @@ const loadingMore = ref(false);
 const loadMoreError = ref(false);
 const sentinel = ref(null);
 let observer = null;
+
+// Deterministic Styles 03 magazine bento rhythm:
+// Repeating 5-card pattern: [8-col hero + two stacked 4-col minis] followed by [two 6-col halves].
+// Tail remainders stay balanced so the bottom row never ends with awkward gaps.
+const getBentoClass = (index) => {
+    const total = styles.value.length;
+    const groupStart = Math.floor(index / 5) * 5;
+    const pos = index % 5;
+    const remaining = total - groupStart;
+
+    if (remaining >= 5) {
+        if (pos === 0) return "bento-wide";
+        if (pos === 1 || pos === 2) return "bento-mini";
+        return "bento-half";
+    }
+
+    if (remaining === 4) return "bento-half";
+    if (remaining === 3) return pos === 0 ? "bento-wide" : "bento-mini";
+    if (remaining === 2) return "bento-half";
+    return "bento-full";
+};
 
 const formatDate = (dateString) => {
     if (!dateString) return "Unknown date";
@@ -66,7 +89,7 @@ const observeSentinel = () => {
             (entries) => {
                 if (entries.some((entry) => entry.isIntersecting)) loadMore();
             },
-            {rootMargin: "400px"}
+            { rootMargin: "400px" }
         );
     }
     observer.observe(el);
@@ -76,8 +99,6 @@ const loadMore = async () => {
     if (loadingMore.value || !hasMore.value) return;
     loadingMore.value = true;
     loadMoreError.value = false;
-    // Pause observation while fetching; re-observing afterwards also
-    // re-fires a fetch if the sentinel is still on screen
     observer?.disconnect();
     try {
         const nextPage = page.value + 1;
@@ -85,15 +106,10 @@ const loadMore = async () => {
         if (response.ok) {
             const data = await response.json();
             const incoming = data.styles ?? data;
-            // Styles created between page fetches shift the offset; drop anything already shown
             const seen = new Set(styles.value.map((s) => s._id));
-            const fresh = incoming
-                .filter((s) => !seen.has(s._id))
-                // Randomly assign large class to ~15% of items for 2x2 effect
-                .map((style) => ({...style, isLarge: Math.random() > 0.85}));
+            const fresh = incoming.filter((s) => !seen.has(s._id));
             styles.value.push(...fresh);
             page.value = nextPage;
-            // A bare array means an API without pagination support; hasMore is authoritative otherwise
             hasMore.value = data.hasMore ?? false;
         } else {
             loadMoreError.value = true;
@@ -113,12 +129,7 @@ onMounted(async () => {
         if (response.ok) {
             const data = await response.json();
             const incoming = data.styles ?? data;
-            // Randomly assign large class to ~15% of items for 2x2 effect
-            styles.value = incoming.map((style) => ({
-                ...style,
-                isLarge: Math.random() > 0.85
-            }));
-            // A bare array means an API without pagination support; hasMore is authoritative otherwise
+            styles.value = incoming;
             hasMore.value = data.hasMore ?? false;
         }
     } catch (error) {
@@ -138,11 +149,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .style-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-flow: dense;
-    grid-auto-rows: 200px; /* Base height unit */
-    gap: 16px;
-    max-width: 1600px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 1400px;
     margin: 0 auto;
 }
 
@@ -154,7 +163,6 @@ onBeforeUnmount(() => {
     color: var(--text-muted);
 }
 
-/* ── Infinite scroll ── */
 .sentinel {
     width: 100%;
     height: 1px;
@@ -182,9 +190,7 @@ onBeforeUnmount(() => {
     color: inherit;
     cursor: pointer;
     font-size: 0.85rem;
-    transition:
-        border-color 200ms ease,
-        color 200ms ease;
+    transition: border-color 200ms ease, color 200ms ease;
 }
 
 .load-more-error button:hover {
@@ -192,29 +198,36 @@ onBeforeUnmount(() => {
 }
 
 .style-card {
-    grid-column: span 1;
-    grid-row: span 1;
-    background: #0a0a0a;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 8px;
-    overflow: hidden;
     position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #08080A;
+    transition: border-color 200ms ease;
 }
 
 .style-card:hover {
-    z-index: 10;
+    border-color: var(--border-hover);
 }
 
-.style-card--large {
-    grid-column: span 2;
+.bento-wide {
+    grid-column: span 8;
     grid-row: span 2;
 }
 
-.image-container {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: block;
+.bento-mini {
+    grid-column: span 4;
+    aspect-ratio: 1920 / 877;
+}
+
+.bento-half {
+    grid-column: span 6;
+    aspect-ratio: 1920 / 877;
+}
+
+.bento-full {
+    grid-column: span 12;
+    aspect-ratio: 1920 / 877;
 }
 
 .style-image {
@@ -222,93 +235,71 @@ onBeforeUnmount(() => {
     height: 100%;
     display: block;
     object-fit: cover;
+    transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.style-card:hover .style-image {
+    transform: scale(1.03);
 }
 
 .card-overlay {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    padding: 24px;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, transparent 100%);
+    inset: auto 0 0 0;
+    padding: 28px 18px 14px;
+    background: linear-gradient(180deg, transparent 0%, rgba(10, 10, 11, 0.88) 100%);
     display: flex;
-    justify-content: center;
     align-items: flex-end;
-    line-height: normal;
-}
-
-.info-glass {
-    padding: 8px 16px;
-    background: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 50px;
-    display: flex;
-    align-items: center;
+    justify-content: space-between;
     gap: 12px;
-    white-space: nowrap;
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
 }
 
-.style-card:hover .info-glass {
-    opacity: 1;
-    transform: translateY(0);
+.card-overlay strong {
+    font-family: var(--font-display);
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: var(--text-main);
+    line-height: 1.25;
 }
 
-.info-glass h3 {
-    font-size: 0.95rem;
-    font-weight: 600;
-    margin: 0;
-    color: white;
-}
-
-.info-glass p {
-    color: rgba(255, 255, 255, 0.7);
+.card-overlay span {
+    font-family: var(--font-mono);
     font-size: 0.7rem;
-    margin: 0;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    color: rgba(242, 242, 240, 0.65);
+    white-space: nowrap;
 }
 
-.info-glass p::before {
-    content: "";
-    width: 3px;
-    height: 3px;
-    background: rgba(255, 255, 255, 0.5);
-    border-radius: 50%;
-}
+@media (prefers-reduced-motion: reduce) {
+    .style-image {
+        transition: none;
+    }
 
-@media (max-width: 1200px) {
-    .style-grid {
-        grid-template-columns: repeat(3, 1fr);
+    .style-card:hover .style-image {
+        transform: none;
     }
 }
 
-@media (max-width: 900px) {
-    .style-grid {
-        grid-template-columns: repeat(2, 1fr);
+@media (max-width: 960px) {
+    .bento-wide {
+        grid-column: span 12;
+        grid-row: span 1;
+        aspect-ratio: 1920 / 877;
+    }
+
+    .bento-mini,
+    .bento-half {
+        grid-column: span 6;
     }
 }
 
 @media (max-width: 600px) {
-    .style-grid {
-        grid-template-columns: 1fr;
-        grid-auto-rows: auto;
-    }
-    
-    .style-card--large {
-        grid-column: span 1;
+    .bento-wide,
+    .bento-mini,
+    .bento-half,
+    .bento-full {
+        grid-column: span 12;
         grid-row: span 1;
-    }
-    
-    .style-image {
-        aspect-ratio: 16/9;
+        aspect-ratio: 1920 / 877;
     }
 }
 </style>

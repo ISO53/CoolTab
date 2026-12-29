@@ -1,7 +1,7 @@
 <template>
     <div class="benchmark-page">
         <!-- Header -->
-        <header class="page-header">
+        <header id="overview" class="page-header">
             <h1>Performance Benchmarks</h1>
             <p class="page-lede">
                 CoolTab turns the browser’s most visited page into a full dashboard without the usual
@@ -12,174 +12,222 @@
             <button class="quiet-button" @click="scrollTo('full-table')">Full results</button>
         </header>
 
-        <!-- Headline numbers -->
-        <section class="kpi-section container" aria-label="Headline results">
-            <div class="kpi-grid">
-                <div class="kpi-card" v-for="kpi in headlineKpis" :key="kpi.label">
-                    <span class="kpi-value">{{ kpi.value }}</span>
-                    <span class="kpi-label">{{ kpi.label }}</span>
-                    <span class="kpi-sub">{{ kpi.sub }}</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- What each tab carries -->
-        <section id="context" class="section container">
-            <h2>What each new tab carries</h2>
-            <p class="section-sub">Raw speed only means something next to what each page is doing.</p>
-
-            <div class="subject-grid">
-                <article
-                    v-for="subject in subjectProfiles"
-                    :key="subject.name"
-                    class="subject-card"
-                    :class="{ 'subject-card--cooltab': subject.isCoolTab }"
-                >
-                    <div class="subject-top">
-                        <h3>{{ subject.name }}</h3>
-                        <span class="subject-badge" :class="subject.badgeClass">{{ subject.density }}</span>
-                    </div>
-                    <p class="subject-version">{{ subject.version }}</p>
-                    <p class="subject-desc">{{ subject.contents }}</p>
-                    <div class="subject-stats">
-                        <div class="subject-stat">
-                            <span class="stat-k">Nodes</span>
-                            <span class="stat-v">{{ subject.domNodes }}</span>
-                        </div>
-                        <div class="subject-stat">
-                            <span class="stat-k">Listeners</span>
-                            <span class="stat-v">{{ subject.listeners }}</span>
-                        </div>
-                        <div class="subject-stat">
-                            <span class="stat-k">Idle heap</span>
-                            <span class="stat-v">{{ subject.idleHeap }}</span>
-                        </div>
-                    </div>
-                </article>
-            </div>
-
-            <p class="takeaway">
-                Chrome and Brave ship pages that are mostly empty. CoolTab, with thirteen live widgets,
-                still loads faster, freezes less and fits in under half the memory. Next to Edge, the only
-                stock tab that ships widgets of its own, CoolTab loads 17.3 times faster on 85 times less memory.
-            </p>
-        </section>
-
-        <!-- Charts -->
-        <section id="charts" class="section container">
-            <h2>Head to head</h2>
-            <p class="section-sub">Captured through the Chromium DevTools Protocol on fresh, isolated profiles.</p>
-
-            <div class="chart-block" v-for="chart in charts" :key="chart.id">
-                <div class="chart-copy">
-                    <h3>{{ chart.title }}</h3>
-                    <p class="chart-caption">{{ chart.caption }}</p>
-                    <button
-                        v-if="chart.zoomable"
-                        class="quiet-button"
-                        @click="toggleEdge(chart.key)"
+        <div class="benchmark-shell">
+            <aside class="page-toc" aria-label="Page sections">
+                <nav class="toc-nav">
+                    <a
+                        v-for="item in tocItems"
+                        :key="item.id"
+                        :href="'#' + item.id"
+                        class="toc-link"
+                        :class="{ active: activeSection === item.id }"
+                        @click.prevent="scrollTo(item.id)"
                     >
-                        {{ includeEdge[chart.key] ? 'Hide Edge' : 'Show Edge' }}
-                    </button>
-                </div>
-                <div class="chart-frame">
-                    <Bar :data="chartData[chart.key]" :options="chartOptions(chart.unit)" />
-                </div>
+                        {{ item.label }}
+                    </a>
+                </nav>
+            </aside>
+
+            <div class="benchmark-main">
+                <!-- Headline numbers -->
+                <section class="kpi-section container" aria-label="Headline results">
+                    <div class="kpi-grid">
+                        <div class="kpi-card" v-for="kpi in headlineKpis" :key="kpi.label">
+                            <span class="kpi-value">{{ kpi.value }}</span>
+                            <span class="kpi-label">{{ kpi.label }}</span>
+                            <span class="kpi-sub">{{ kpi.sub }}</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- What each tab carries -->
+                <section id="context" class="section container">
+                    <h2>What each new tab carries</h2>
+                    <p class="section-sub">Raw speed only means something next to what each page is doing.</p>
+
+                    <div class="subject-grid">
+                        <article
+                            v-for="subject in subjectProfiles"
+                            :key="subject.name"
+                            class="subject-card"
+                            :class="{ 'subject-card--cooltab': subject.isCoolTab }"
+                        >
+                            <div class="subject-top">
+                                <h3>{{ subject.name }}</h3>
+                                <span class="subject-badge" :class="subject.badgeClass">{{ subject.density }}</span>
+                            </div>
+                            <p class="subject-version">{{ subject.version }}</p>
+                            <p class="subject-desc">{{ subject.contents }}</p>
+                            <div class="subject-stats">
+                                <div class="subject-stat">
+                                    <span class="stat-k">Nodes</span>
+                                    <span class="stat-v">{{ subject.domNodes }}</span>
+                                </div>
+                                <div class="subject-stat">
+                                    <span class="stat-k">Listeners</span>
+                                    <span class="stat-v">{{ subject.listeners }}</span>
+                                </div>
+                                <div class="subject-stat">
+                                    <span class="stat-k">Idle heap</span>
+                                    <span class="stat-v">{{ subject.idleHeap }}</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <p class="takeaway">
+                        Chrome and Brave ship pages that are mostly empty. CoolTab, with thirteen live widgets,
+                        still loads faster, freezes less and fits in under half the memory. Next to Edge, the only
+                        stock tab that ships widgets of its own, CoolTab loads 17.3 times faster on 85 times less memory.
+                    </p>
+                </section>
+
+                <!-- Charts -->
+                <section id="charts" class="section container">
+                    <h2>Head to head</h2>
+                    <p class="section-sub">Captured through the Chromium DevTools Protocol on fresh, isolated profiles.</p>
+
+                    <div class="chart-block" v-for="chart in charts" :key="chart.id">
+                        <div class="chart-copy">
+                            <h3>{{ chart.title }}</h3>
+                            <p class="chart-caption">{{ chart.caption }}</p>
+                            <button
+                                v-if="chart.zoomable"
+                                class="quiet-button"
+                                @click="toggleEdge(chart.key)"
+                            >
+                                {{ includeEdge[chart.key] ? 'Hide Edge' : 'Show Edge' }}
+                            </button>
+                        </div>
+                        <div
+                            class="chart-frame"
+                            :ref="(el) => setChartRef(el, chart.key)"
+                        >
+                            <div class="hbar-list">
+                                <div
+                                    v-for="row in horizontalBars[chart.key]"
+                                    :key="row.name"
+                                    class="hbar-row"
+                                    :class="{ 'is-cooltab': row.isCoolTab }"
+                                >
+                                    <span class="hbar-name">{{ row.name }}</span>
+                                    <div class="hbar-track">
+                                        <div
+                                            class="hbar-fill"
+                                            :style="{ width: chartRevealed[chart.key] ? row.pct + '%' : '0%' }"
+                                        ></div>
+                                    </div>
+                                    <span class="hbar-val">{{ row.formatted }} {{ chart.unit }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Real-world footprint -->
+                <section id="footprint" class="section container">
+                    <h2>Beyond the JS heap</h2>
+                    <p class="section-sub">CoolTab v1.23.21 read directly from Task Manager and the heap profiler.</p>
+
+                    <div class="footprint-grid">
+                        <div class="footprint-card" v-for="card in deepDiveCards" :key="card.title">
+                            <span class="footprint-value">{{ card.value }}</span>
+                            <span class="footprint-title">{{ card.title }}</span>
+                            <p class="footprint-detail">{{ card.detail }}</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Full dataset -->
+                <section id="full-table" class="section container">
+                    <h2>The full dataset</h2>
+                    <p class="section-sub">Every metric the harness records, all four browsers side by side.</p>
+
+                    <div class="table-wrap">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th>CoolTab</th>
+                                    <th>Brave</th>
+                                    <th>Chrome</th>
+                                    <th>Edge</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="row in fullTableRows" :key="row.metric">
+                                    <td class="metric-cell">
+                                        <span class="metric-name">{{ row.metric }}</span>
+                                        <span class="metric-hint">{{ row.hint }}</span>
+                                    </td>
+                                    <td :class="{ 'cooltab-col': true, 'best-val': row.best === 'cooltab' }">{{ row.cooltab }}</td>
+                                    <td :class="{ 'best-val': row.best === 'brave' }">{{ row.brave }}</td>
+                                    <td :class="{ 'best-val': row.best === 'chrome' }">{{ row.chrome }}</td>
+                                    <td :class="{ 'best-val': row.best === 'edge' }">{{ row.edge }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Methodology -->
+                <section id="methodology" class="section container">
+                    <h2>How we tested</h2>
+                    <p class="section-sub">Numbers only count when the machine, versions and caveats are out in the open.</p>
+
+                    <div class="env-grid">
+                        <div class="env-item" v-for="item in envSpecs" :key="item.label">
+                            <span class="env-label">{{ item.label }}</span>
+                            <span class="env-value">{{ item.value }}</span>
+                        </div>
+                    </div>
+
+                    <div class="method-grid">
+                        <div class="method-card" v-for="card in methodCards" :key="card.title">
+                            <h4>{{ card.title }}</h4>
+                            <p>{{ card.body }}</p>
+                        </div>
+                    </div>
+
+                    <a
+                        href="https://github.com/iso53/CoolTab/tree/master/benchmark"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="repo-link"
+                    >
+                        Run the benchmark harness yourself
+                    </a>
+                </section>
             </div>
-        </section>
-
-        <!-- Real-world footprint -->
-        <section class="section container">
-            <h2>Beyond the JS heap</h2>
-            <p class="section-sub">CoolTab v1.23.21 read directly from Task Manager and the heap profiler.</p>
-
-            <div class="footprint-grid">
-                <div class="footprint-card" v-for="card in deepDiveCards" :key="card.title">
-                    <span class="footprint-value">{{ card.value }}</span>
-                    <span class="footprint-title">{{ card.title }}</span>
-                    <p class="footprint-detail">{{ card.detail }}</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Full dataset -->
-        <section id="full-table" class="section container">
-            <h2>The full dataset</h2>
-            <p class="section-sub">Every metric the harness records, all four browsers side by side.</p>
-
-            <div class="table-wrap">
-                <table class="results-table">
-                    <thead>
-                        <tr>
-                            <th>Metric</th>
-                            <th>CoolTab</th>
-                            <th>Brave</th>
-                            <th>Chrome</th>
-                            <th>Edge</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="row in fullTableRows" :key="row.metric">
-                            <td class="metric-cell">
-                                <span class="metric-name">{{ row.metric }}</span>
-                                <span class="metric-hint">{{ row.hint }}</span>
-                            </td>
-                            <td :class="{ 'cooltab-col': true, 'best-val': row.best === 'cooltab' }">{{ row.cooltab }}</td>
-                            <td :class="{ 'best-val': row.best === 'brave' }">{{ row.brave }}</td>
-                            <td :class="{ 'best-val': row.best === 'chrome' }">{{ row.chrome }}</td>
-                            <td :class="{ 'best-val': row.best === 'edge' }">{{ row.edge }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- Methodology -->
-        <section id="methodology" class="section container">
-            <h2>How we tested</h2>
-            <p class="section-sub">Numbers only count when the machine, versions and caveats are out in the open.</p>
-
-            <div class="env-grid">
-                <div class="env-item" v-for="item in envSpecs" :key="item.label">
-                    <span class="env-label">{{ item.label }}</span>
-                    <span class="env-value">{{ item.value }}</span>
-                </div>
-            </div>
-
-            <div class="method-grid">
-                <div class="method-card" v-for="card in methodCards" :key="card.title">
-                    <h4>{{ card.title }}</h4>
-                    <p>{{ card.body }}</p>
-                </div>
-            </div>
-
-            <a
-                href="https://github.com/iso53/CoolTab/tree/master/benchmark"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="repo-link"
-            >
-                Run the benchmark harness yourself
-            </a>
-        </section>
+        </div>
     </div>
 </template>
 
 <script setup>
-import { reactive, computed } from 'vue'
-import { Bar } from 'vue-chartjs'
-import {
-    Chart as ChartJS,
-    CategoryScale,
-    LinearScale,
-    BarElement,
-    Title,
-    Tooltip,
-    Legend
-} from 'chart.js'
-import ChartDataLabels from 'chartjs-plugin-datalabels'
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ChartDataLabels)
+const tocItems = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'context', label: 'Tab Complexity' },
+    { id: 'charts', label: 'Head to Head' },
+    { id: 'footprint', label: 'Memory Footprint' },
+    { id: 'full-table', label: 'Full Dataset' },
+    { id: 'methodology', label: 'Methodology' },
+]
+
+const activeSection = ref('overview')
+const chartEls = {}
+const chartRevealed = reactive({
+    load: false,
+    longTasks: false,
+    heap: false,
+})
+
+let chartObserver = null
+
+function setChartRef(el, key) {
+    if (el) chartEls[key] = el
+}
 
 // Verified automated results, benchmark/results/*.json, December 2026
 const RAW = {
@@ -353,99 +401,28 @@ const methodCards = [
     }
 ]
 
-// Chart helpers
-const coolTabColor = 'rgba(242, 242, 240, 0.92)'
-const coolTabColorHover = 'rgba(255, 255, 255, 1)'
-const competitorColor = 'rgba(255, 255, 255, 0.07)'
-const competitorColorHover = 'rgba(255, 255, 255, 0.14)'
-
-function buildBarData(rawEntries, showEdge = true) {
+// Horizontal bar chart helpers
+function buildHorizontalRows(rawEntries, showEdge = true) {
     const filtered = showEdge ? rawEntries : rawEntries.filter(([name]) => name !== 'Edge')
     const coolTab = filtered.find(([name]) => name === 'CoolTab')
     const others = filtered.filter(([name]) => name !== 'CoolTab').sort((a, b) => a[1] - b[1])
     const sorted = [coolTab, ...others]
-    const labels = sorted.map(([name]) => name)
-    const values = sorted.map(([, val]) => val)
+    const maxVal = Math.max(...sorted.map(([, val]) => val), 1)
 
-    return {
-        labels,
-        datasets: [{
-            data: values,
-            backgroundColor: labels.map(b => b === 'CoolTab' ? coolTabColor : competitorColor),
-            hoverBackgroundColor: labels.map(b => b === 'CoolTab' ? coolTabColorHover : competitorColorHover),
-            borderColor: labels.map(b => b === 'CoolTab' ? 'rgba(242,242,240,0.95)' : 'rgba(255,255,255,0.18)'),
-            borderWidth: 1,
-            borderRadius: 0,
-            borderSkipped: false,
-            barPercentage: 0.55,
-            categoryPercentage: 0.72
-        }]
-    }
+    return sorted.map(([name, val]) => ({
+        name,
+        val,
+        isCoolTab: name === 'CoolTab',
+        formatted: val.toLocaleString('en-US'),
+        pct: val === 0 ? 1.5 : Number(Math.max(4, (val / maxVal) * 100).toFixed(1)),
+    }))
 }
 
-const chartData = computed(() => ({
-    load: buildBarData(RAW.load, includeEdge.load),
-    longTasks: buildBarData(RAW.longTasks, true),
-    heap: buildBarData(RAW.heap, includeEdge.heap)
+const horizontalBars = computed(() => ({
+    load: buildHorizontalRows(RAW.load, includeEdge.load),
+    longTasks: buildHorizontalRows(RAW.longTasks, true),
+    heap: buildHorizontalRows(RAW.heap, includeEdge.heap),
 }))
-
-function chartOptions(unit) {
-    const mono = "'IBM Plex Mono', ui-monospace, monospace"
-    return {
-        responsive: true,
-        maintainAspectRatio: false,
-        layout: { padding: { top: 28, right: 8, left: 4, bottom: 4 } },
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-            legend: { display: false },
-            tooltip: {
-                backgroundColor: '#151517',
-                titleColor: '#F2F2F0',
-                bodyColor: '#8A8A90',
-                borderColor: 'rgba(255,255,255,0.12)',
-                borderWidth: 1,
-                cornerRadius: 6,
-                padding: 12,
-                titleFont: { family: mono, size: 11, weight: '500' },
-                bodyFont: { family: mono, size: 11 },
-                displayColors: false,
-                callbacks: {
-                    label: (ctx) => `${ctx.parsed.y.toLocaleString()} ${unit}`
-                }
-            },
-            datalabels: {
-                color: (ctx) => {
-                    const label = ctx.chart.data.labels[ctx.dataIndex]
-                    return label === 'CoolTab' ? '#F2F2F0' : 'rgba(255,255,255,0.5)'
-                },
-                anchor: 'end',
-                align: 'end',
-                offset: 6,
-                font: { size: 11, weight: '500', family: mono },
-                formatter: (value) => `${value.toLocaleString()} ${unit}`
-            }
-        },
-        scales: {
-            x: {
-                grid: { display: true, color: 'rgba(255,255,255,0.04)', drawTicks: false, lineWidth: 1 },
-                ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 11, family: mono }, padding: 8 },
-                border: { color: 'rgba(255,255,255,0.12)', width: 1 }
-            },
-            y: {
-                beginAtZero: true,
-                grid: { color: 'rgba(255,255,255,0.06)', drawTicks: false, lineWidth: 1 },
-                ticks: {
-                    color: 'rgba(255,255,255,0.35)',
-                    font: { size: 10, family: mono },
-                    padding: 8,
-                    callback: (value) => `${value.toLocaleString()} ${unit}`
-                },
-                border: { color: 'rgba(255,255,255,0.12)', width: 1, dash: [3, 3] }
-            }
-        },
-        animation: { duration: 500, easing: 'easeOutCubic' }
-    }
-}
 
 function toggleEdge(key) {
     includeEdge[key] = !includeEdge[key]
@@ -455,6 +432,47 @@ function scrollTo(id) {
     const el = document.getElementById(id)
     if (el) el.scrollIntoView({ behavior: 'smooth' })
 }
+
+function updateActiveSection() {
+    const offset = 150
+    let current = tocItems[0].id
+    for (const item of tocItems) {
+        const el = document.getElementById(item.id)
+        if (el && el.getBoundingClientRect().top <= offset) {
+            current = item.id
+        }
+    }
+    activeSection.value = current
+}
+
+onMounted(() => {
+    // Animate each horizontal bar graph once when it enters the viewport
+    chartObserver = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return
+                const key = Object.keys(chartEls).find((k) => chartEls[k] === entry.target)
+                if (key && !chartRevealed[key]) {
+                    chartRevealed[key] = true
+                    chartObserver?.unobserve(entry.target)
+                }
+            })
+        },
+        { threshold: 0.2 }
+    )
+
+    Object.values(chartEls).forEach((el) => {
+        if (el) chartObserver.observe(el)
+    })
+
+    updateActiveSection()
+    window.addEventListener('scroll', updateActiveSection, { passive: true })
+})
+
+onUnmounted(() => {
+    chartObserver?.disconnect()
+    window.removeEventListener('scroll', updateActiveSection)
+})
 </script>
 
 <style>
@@ -482,6 +500,62 @@ function scrollTo(id) {
 <style scoped>
 .benchmark-page {
     padding-bottom: 96px;
+}
+
+.benchmark-shell {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: minmax(184px, 1fr) minmax(0, 1000px) minmax(184px, 1fr);
+    gap: 32px;
+    align-items: start;
+}
+
+.benchmark-main {
+    min-width: 0;
+    grid-column: 2;
+}
+
+.benchmark-main .container {
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* Vertically centered sticky left TOC (no label heading) */
+.page-toc {
+    grid-column: 1;
+    justify-self: end;
+    width: 168px;
+    position: sticky;
+    top: 50dvh;
+    transform: translateY(-50%);
+}
+
+.toc-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-left: 1px solid var(--border);
+    padding-left: 16px;
+}
+
+.toc-link {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    transition: color 150ms ease;
+    line-height: 1.4;
+}
+
+.toc-link:hover,
+.toc-link.active {
+    color: var(--text-main);
+}
+
+.page-header,
+.section {
+    scroll-margin-top: 96px;
 }
 
 /* Header */
@@ -541,7 +615,7 @@ function scrollTo(id) {
     outline-offset: 2px;
 }
 
-/* Headline numbers */
+/* Headline numbers — privacy-style pitch-black hairline dividers */
 .kpi-section {
     padding-bottom: 80px;
 }
@@ -549,14 +623,15 @@ function scrollTo(id) {
 .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 1px;
+    background: var(--bench-line);
+    border-top: 1px solid var(--bench-line);
+    border-bottom: 1px solid var(--bench-line);
 }
 
 .kpi-card {
-    padding: 24px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    padding: 26px 22px;
+    background: var(--bg-base);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -607,27 +682,28 @@ function scrollTo(id) {
     text-wrap: pretty;
 }
 
-/* Context cards */
+/* Context cards — privacy-style pitch-black hairline dividers */
 .subject-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 1px;
+    background: var(--bench-line);
+    border-top: 1px solid var(--bench-line);
+    border-bottom: 1px solid var(--bench-line);
     margin-bottom: 24px;
 }
 
 .subject-card {
-    padding: 24px 20px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    padding: 26px 20px;
+    background: var(--bg-base);
     display: flex;
     flex-direction: column;
     gap: 8px;
+    position: relative;
 }
 
 .subject-card--cooltab {
-    border-color: var(--bench-cooltab-edge);
-    background: linear-gradient(180deg, var(--bench-card-top) 0%, var(--bg-surface) 100%);
+    box-shadow: inset 0 2px 0 rgba(242, 242, 240, 0.75);
 }
 
 .subject-top {
@@ -737,26 +813,85 @@ function scrollTo(id) {
 }
 
 .chart-frame {
-    height: 340px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
+    min-height: 220px;
+    background: var(--bg-base);
+    border-top: 1px solid var(--bench-line);
+    border-bottom: 1px solid var(--bench-line);
+    padding: 28px 8px;
+    display: flex;
+    align-items: center;
 }
 
-/* Footprint strip */
+.hbar-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.hbar-row {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) 92px;
+    align-items: center;
+    gap: 16px;
+}
+
+.hbar-name {
+    font-family: var(--font-display);
+    font-size: 0.94rem;
+    color: var(--text-muted);
+}
+
+.hbar-row.is-cooltab .hbar-name {
+    color: var(--text-main);
+    font-weight: 500;
+}
+
+.hbar-track {
+    height: 26px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+}
+
+.hbar-fill {
+    height: 100%;
+    background: rgba(255, 255, 255, 0.14);
+    transition: width 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hbar-row.is-cooltab .hbar-fill {
+    background: var(--text-main);
+}
+
+.hbar-val {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-align: right;
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.hbar-row.is-cooltab .hbar-val {
+    color: var(--text-main);
+    font-weight: 500;
+}
+
+/* Footprint strip — privacy-style pitch-black hairline dividers */
 .footprint-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 1px;
+    background: var(--bench-line);
+    border-top: 1px solid var(--bench-line);
+    border-bottom: 1px solid var(--bench-line);
     margin-bottom: 24px;
 }
 
 .footprint-card {
-    padding: 24px 20px;
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    padding: 26px 20px;
+    background: var(--bg-base);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -781,11 +916,11 @@ function scrollTo(id) {
     line-height: 1.6;
 }
 
-/* Full dataset table */
+/* Full dataset table — pitch black with alternating row shading */
 .table-wrap {
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    background: var(--bg-base);
+    border-top: 1px solid var(--bench-line);
+    border-bottom: 1px solid var(--bench-line);
     overflow-x: auto;
 }
 
@@ -803,10 +938,21 @@ function scrollTo(id) {
 
 .results-table thead th {
     color: var(--text-muted);
-    font-family: var(--font-main);
+    font-family: var(--font-mono);
     font-weight: 400;
-    font-size: 0.8rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--bg-base);
     border-bottom: 1px solid var(--bench-line);
+}
+
+.results-table tbody tr:nth-child(odd) {
+    background: var(--bg-base);
+}
+
+.results-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.028);
 }
 
 .results-table tbody td {
@@ -848,21 +994,20 @@ function scrollTo(id) {
     font-weight: 600;
 }
 
-/* Methodology */
+/* Methodology — privacy-style pitch-black hairline dividers */
 .env-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1px;
     background: var(--bench-line);
-    border: 1px solid var(--bench-line);
-    border-radius: var(--radius);
-    overflow: hidden;
+    border-top: 1px solid var(--bench-line);
+    border-bottom: 1px solid var(--bench-line);
     margin-bottom: 24px;
 }
 
 .env-item {
-    background: var(--bg-surface);
-    padding: 20px;
+    background: var(--bg-base);
+    padding: 20px 22px;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -882,15 +1027,16 @@ function scrollTo(id) {
 .method-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 1px;
+    background: var(--bench-line);
+    border-top: 1px solid var(--bench-line);
+    border-bottom: 1px solid var(--bench-line);
     margin-bottom: 32px;
 }
 
 .method-card {
-    padding: 24px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    padding: 26px 22px;
+    background: var(--bg-base);
 }
 
 .method-card h4 {
@@ -942,6 +1088,38 @@ function scrollTo(id) {
 }
 
 /* Responsive */
+@media (max-width: 1240px) {
+    .benchmark-shell {
+        max-width: 1048px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .benchmark-main {
+        grid-column: 1;
+    }
+
+    .page-toc {
+        grid-column: 1;
+        justify-self: stretch;
+        width: 100%;
+        position: static;
+        transform: none;
+        display: block;
+        margin: 0 0 28px;
+    }
+
+    .toc-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 18px;
+        border-left: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0 0 16px;
+    }
+}
+
 @media (max-width: 1024px) {
     .kpi-grid,
     .subject-grid,
@@ -954,16 +1132,16 @@ function scrollTo(id) {
         gap: 16px;
     }
 
-    .chart-frame {
-        height: 300px;
-    }
-
     .env-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 680px) {
+    .hbar-row {
+        grid-template-columns: 72px minmax(0, 1fr) 82px;
+        gap: 10px;
+    }
     .page-header {
         padding-top: 64px;
     }

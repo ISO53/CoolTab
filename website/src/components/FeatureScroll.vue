@@ -117,44 +117,38 @@ onUnmounted(() => {
 
 .features-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
 }
 
 .feature-card {
     position: relative;
     height: 248px;
     background: #131315;
-    border: 1px solid var(--border);
-    border-radius: 2px;
     padding: 28px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
+}
+
+.feature-card .card-art,
+.feature-card .feature-foreground {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
     transition: opacity 420ms ease, transform 420ms ease;
 }
 
-/* Outer perimeter corners stay 12px; inner facing corners are 2px */
-.feature-card:nth-child(1) {
-    border-top-left-radius: 12px;
+.feature-card.visible .card-art {
+    opacity: 0.095;
+    transform: translateY(0);
 }
 
-.feature-card:nth-child(3) {
-    border-top-right-radius: 12px;
-}
-
-.feature-card:nth-child(4) {
-    border-bottom-left-radius: 12px;
-}
-
-.feature-card:nth-child(6) {
-    border-bottom-right-radius: 12px;
-}
-
-.feature-card.visible {
+.feature-card.visible .feature-foreground {
     opacity: 1;
     transform: translateY(0);
 }
@@ -165,7 +159,6 @@ onUnmounted(() => {
     right: -12px;
     width: 196px;
     height: 196px;
-    opacity: 0.095;
     pointer-events: none;
     z-index: 0;
 }
@@ -189,10 +182,6 @@ onUnmounted(() => {
     font-size: 0.94rem;
     line-height: 1.58;
 }
-
-/* =========================================================================
-   INTUITIVE HOVER ANIMATIONS ONLY (no color, opacity, or brightness changes)
-   ========================================================================= */
 
 /* 1. Productivity Hub: checkmark stamps cleanly & task lines settle */
 .feature-card:hover :deep(.p-check) {
@@ -258,7 +247,13 @@ onUnmounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .feature-card {
+    .feature-card .card-art {
+        opacity: 0.095;
+        transform: none;
+        transition: none;
+    }
+
+    .feature-card .feature-foreground {
         opacity: 1;
         transform: none;
         transition: none;
@@ -271,27 +266,7 @@ onUnmounted(() => {
 
 @media (max-width: 1024px) {
     .features-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .feature-card:nth-child(n) {
-        border-radius: 2px;
-    }
-
-    .feature-card:nth-child(1) {
-        border-top-left-radius: 12px;
-    }
-
-    .feature-card:nth-child(2) {
-        border-top-right-radius: 12px;
-    }
-
-    .feature-card:nth-child(5) {
-        border-bottom-left-radius: 12px;
-    }
-
-    .feature-card:nth-child(6) {
-        border-bottom-right-radius: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -301,25 +276,11 @@ onUnmounted(() => {
     }
 
     .features-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .feature-card {
         height: 224px;
-    }
-
-    .feature-card:nth-child(n) {
-        border-radius: 2px;
-    }
-
-    .feature-card:nth-child(1) {
-        border-top-left-radius: 12px;
-        border-top-right-radius: 12px;
-    }
-
-    .feature-card:nth-child(6) {
-        border-bottom-left-radius: 12px;
-        border-bottom-right-radius: 12px;
     }
 }
 </style>

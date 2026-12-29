@@ -1,13 +1,13 @@
 <template>
     <footer class="footer">
-        <div class="footer-bg-text">CoolTab</div>
+        <div class="footer-bg-text" aria-hidden="true">COOLTAB</div>
 
         <div class="container footer-content">
             <div class="footer-left">
                 <h3>CoolTab</h3>
-                <p class="footer-desc">Your browser, but cooler.</p>
+                <p class="footer-desc">Your browser's new tab, but cooler.</p>
                 <div class="footer-meta">
-                    <p>Designed for pure speed and beautiful customization.</p>
+                    <p>&copy; {{ new Date().getFullYear() }} CoolTab.</p>
                 </div>
             </div>
 
@@ -41,10 +41,6 @@
                 </div>
             </div>
         </div>
-
-        <div class="footer-bottom">
-            <div class="copyright">&copy; {{ new Date().getFullYear() }} CoolTab.</div>
-        </div>
     </footer>
 </template>
 
@@ -56,25 +52,30 @@ import SiteLink from './SiteLink.vue'
 .footer {
     position: relative;
     margin-top: 120px;
-    padding: 100px 0 48px;
+    padding: 96px 0 88px;
     border-top: 1px solid var(--border);
     overflow: hidden;
 }
 
 .footer-bg-text {
     position: absolute;
-    bottom: -40px;
-    left: 0;
-    font-size: clamp(8rem, 20vw, 22rem);
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-display);
+    font-size: clamp(6rem, 18vw, 18rem);
     font-weight: 500;
-    letter-spacing: -0.06em;
+    letter-spacing: -0.055em;
+    line-height: 0.8;
+    text-align: center;
     text-transform: uppercase;
-    color: transparent;
-    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.045);
     user-select: none;
     pointer-events: none;
     z-index: 0;
     white-space: nowrap;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.12) 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.12) 100%);
 }
 
 .footer-content {
@@ -83,7 +84,6 @@ import SiteLink from './SiteLink.vue'
     display: flex;
     justify-content: space-between;
     gap: 64px;
-    margin-bottom: 48px;
 }
 
 .footer-left {
@@ -102,13 +102,14 @@ import SiteLink from './SiteLink.vue'
 .footer-desc {
     color: var(--text-muted);
     font-size: 1.05rem;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 
 .footer-meta {
-    color: rgba(255, 255, 255, 0.25);
-    font-size: 0.85rem;
-    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
 }
 
 .footer-links-grid {
@@ -139,31 +140,15 @@ import SiteLink from './SiteLink.vue'
     color: var(--text-main);
 }
 
-.footer-bottom {
-    position: relative;
-    z-index: 1;
-    border-top: 1px solid var(--border);
-    padding-top: 24px;
-}
-
-.copyright {
-    text-align: center;
-    color: rgba(255, 255, 255, 0.3);
-    font-size: 0.8rem;
-    font-family: var(--font-mono);
-    letter-spacing: 0.04em;
-}
-
 @media (max-width: 768px) {
     .footer {
-        padding: 72px 0 40px;
+        padding: 72px 0 64px;
         margin-top: 80px;
     }
 
     .footer-content {
         flex-direction: column;
         gap: 40px;
-        margin-bottom: 32px;
     }
 
     .footer-left {
@@ -176,8 +161,8 @@ import SiteLink from './SiteLink.vue'
     }
 
     .footer-bg-text {
-        bottom: -20px;
-        font-size: clamp(5rem, 20vw, 10rem);
+        bottom: -10px;
+        font-size: clamp(4.5rem, 20vw, 9rem);
     }
 }
 </style>
