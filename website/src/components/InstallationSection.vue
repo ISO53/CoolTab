@@ -1,49 +1,78 @@
+<script setup>
+import InstallDitherCanvas from './InstallDitherCanvas.vue';
+</script>
+
 <template>
-    <section id="install" class="install-section container">
-        <div class="header">
-            <h2>Install CoolTab</h2>
-            <p>Available for all major browsers.</p>
-        </div>
+    <section id="install" class="install-band">
+        <InstallDitherCanvas />
+        <div class="install-scrim">
+            <div class="install-section container">
+                <div class="header">
+                    <h2>Install CoolTab</h2>
+                    <p>Available for all major browsers.</p>
+                </div>
 
-        <div class="platform-grid">
-            <a
-                href="https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog?utm_source=cooltab_website&utm_medium=cta&utm_campaign=install_section"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="platform-card"
-            >
-                <div class="platform-icon">
-                    <img class="browser-logo" src="/src/public/chromium_logo.png" alt="Chromium browsers logo" width="48" height="48" loading="lazy" />
-                </div>
-                <div class="platform-info">
-                    <h3>Chromium</h3>
-                    <span>Chrome, Chromebook, Edge, Brave</span>
-                </div>
-                <div class="action-arrow">→</div>
-            </a>
+                <div class="platform-grid">
+                    <a
+                        href="https://chromewebstore.google.com/detail/cool-tab/kngdmmkbgfgogddahgjgeeigcellojog?utm_source=cooltab_website&utm_medium=cta&utm_campaign=install_section"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="platform-card"
+                    >
+                        <div class="platform-icon">
+                            <img class="browser-logo" src="/src/public/chromium_logo.png" alt="Chromium browsers logo" width="48" height="48" loading="lazy" />
+                        </div>
+                        <div class="platform-info">
+                            <h3>Chromium</h3>
+                            <span>Chrome, Chromebook, Edge, Brave</span>
+                        </div>
+                        <div class="action-arrow">→</div>
+                    </a>
 
-            <a
-                href="https://addons.mozilla.org/addon/cooltab/?utm_source=cooltab_website&utm_medium=cta&utm_campaign=install_section"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="platform-card"
-            >
-                <div class="platform-icon">
-                    <img class="browser-logo" src="/src/public/firefox_logo.png" alt="Mozilla Firefox logo" width="48" height="48" loading="lazy" />
+                    <a
+                        href="https://addons.mozilla.org/addon/cooltab/?utm_source=cooltab_website&utm_medium=cta&utm_campaign=install_section"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="platform-card"
+                    >
+                        <div class="platform-icon">
+                            <img class="browser-logo" src="/src/public/firefox_logo.png" alt="Mozilla Firefox logo" width="48" height="48" loading="lazy" />
+                        </div>
+                        <div class="platform-info">
+                            <h3>Firefox</h3>
+                            <span>Get the Add-on</span>
+                        </div>
+                        <div class="action-arrow">→</div>
+                    </a>
                 </div>
-                <div class="platform-info">
-                    <h3>Firefox</h3>
-                    <span>Get the Add-on</span>
-                </div>
-                <div class="action-arrow">→</div>
-            </a>
+            </div>
         </div>
     </section>
 </template>
 
 <style scoped>
+.install-band {
+    position: relative;
+    width: 100%;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--bg-base);
+}
+
+.install-scrim {
+    position: relative;
+    z-index: 2;
+    background: radial-gradient(
+        ellipse 68% 78% at 50% 50%,
+        rgba(10, 10, 11, 0.72) 0%,
+        rgba(10, 10, 11, 0.32) 70%,
+        rgba(10, 10, 11, 0.85) 100%
+    );
+}
+
 .install-section {
-    padding: 120px 24px;
+    padding: 112px 24px;
 }
 
 .header {
@@ -55,7 +84,7 @@
     font-size: clamp(2.25rem, 5vw, 3.25rem);
     font-weight: 500;
     letter-spacing: -0.03em;
-    margin: 16px 0 12px;
+    margin: 0 0 12px;
 }
 
 .header p:last-child {
