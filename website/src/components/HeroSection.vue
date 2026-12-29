@@ -1,22 +1,25 @@
 <script setup>
 import HeroCanvas from './HeroCanvas.vue';
+import { useNavigation } from '../navigation';
+
+const { scrollToSection } = useNavigation();
 </script>
 
 <template>
     <section class="hero">
-        <div class="hero-bg">
-            <HeroCanvas />
-            <div class="hero-fade"></div>
-        </div>
-        <div class="container hero-inner">
-            <p class="hero-eyebrow fig-label">New Tab Extension</p>
-            <h1 class="hero-title">Just a new tab, but<br />cooler.</h1>
-            <p class="hero-subtitle">
-                Customize your browser's new tab with brand new widgets, interactive themes, and seamless productivity tools.
-            </p>
-            <div class="hero-actions">
-                <a href="#install" class="btn-primary">Install Extension</a>
-                <a href="#features" class="btn-secondary">Explore Features</a>
+        <div class="container hero-layout">
+            <div class="hero-inner">
+                <h1 class="hero-title">Just a new tab,<br />but cooler.</h1>
+                <p class="hero-subtitle">
+                    Customize your browser's new tab with brand new widgets, interactive themes, and seamless productivity tools.
+                </p>
+                <div class="hero-actions">
+                    <a href="#install" class="btn-primary" @click.prevent="scrollToSection('install')">Install Extension</a>
+                    <a href="#features" class="btn-secondary" @click.prevent="scrollToSection('features')">Explore Features</a>
+                </div>
+            </div>
+            <div class="hero-shader">
+                <HeroCanvas />
             </div>
         </div>
     </section>
@@ -25,39 +28,28 @@ import HeroCanvas from './HeroCanvas.vue';
 <style scoped>
 .hero {
     position: relative;
-    padding: 120px 0 64px;
+    padding: 32px 0 48px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    min-height: 72vh;
+    min-height: calc(100dvh - 96px);
     overflow: hidden;
 }
 
-.hero-bg {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-}
-
-.hero-fade {
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(ellipse 55% 45% at 50% 40%, rgba(10, 10, 11, 0.35) 0%, rgba(10, 10, 11, 0.55) 55%, rgba(10, 10, 11, 0.88) 100%),
-        linear-gradient(180deg, rgba(10, 10, 11, 0.25) 0%, transparent 25%, rgba(10, 10, 11, 0.7) 85%, var(--bg-base) 100%);
-    pointer-events: none;
-    z-index: 1;
+.hero-layout {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    align-items: center;
+    gap: 32px;
 }
 
 .hero-inner {
     position: relative;
     z-index: 2;
-    text-align: center;
-    max-width: 760px;
-    margin: 0 auto;
+    text-align: left;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
 }
 
 .hero-eyebrow {
@@ -84,7 +76,30 @@ import HeroCanvas from './HeroCanvas.vue';
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
+}
+
+.hero-shader {
+    position: relative;
+    width: 100%;
+    height: clamp(420px, 64vh, 580px);
+}
+
+@media (min-width: 901px) {
+    .hero-shader {
+        transform: translateX(22px);
+    }
+}
+
+@media (max-width: 900px) {
+    .hero-layout {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .hero-shader {
+        height: 360px;
+    }
 }
 
 @media (max-width: 768px) {

@@ -1,121 +1,129 @@
 <template>
     <svg
         class="feature-art"
-        :viewBox="viewBox"
+        viewBox="0 0 200 200"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
-        <!-- Productivity Hub: task list + search -->
+        <!-- 1. Productivity Hub: Bold checklist board + checkmark stamp that checks off on hover -->
         <g v-if="type === 'productivity'">
-            <rect x="40" y="28" width="200" height="36" rx="6" stroke="currentColor" stroke-opacity="0.45" />
-            <circle cx="58" cy="46" r="7" stroke="currentColor" stroke-opacity="0.7" />
-            <line x1="63" y1="51" x2="68" y2="56" stroke="currentColor" stroke-opacity="0.7" />
-            <line x1="78" y1="46" x2="200" y2="46" stroke="currentColor" stroke-opacity="0.25" />
-
-            <rect x="40" y="84" width="220" height="44" rx="5" stroke="currentColor" stroke-opacity="0.55" />
-            <rect x="54" y="98" width="16" height="16" rx="3" stroke="currentColor" stroke-opacity="0.85" />
-            <path d="M58 106 L61 109 L68 101" stroke="currentColor" stroke-opacity="0.9" />
-            <line x1="84" y1="106" x2="210" y2="106" stroke="currentColor" stroke-opacity="0.5" />
-
-            <rect x="40" y="140" width="220" height="44" rx="5" stroke="currentColor" stroke-opacity="0.4" />
-            <rect x="54" y="154" width="16" height="16" rx="3" stroke="currentColor" stroke-opacity="0.5" />
-            <line x1="84" y1="162" x2="190" y2="162" stroke="currentColor" stroke-opacity="0.35" />
-
-            <rect x="40" y="196" width="220" height="44" rx="5" stroke="currentColor" stroke-opacity="0.35" />
-            <rect x="54" y="210" width="16" height="16" rx="3" stroke="currentColor" stroke-opacity="0.4" />
-            <line x1="84" y1="218" x2="175" y2="218" stroke="currentColor" stroke-opacity="0.3" />
-
-            <text x="40" y="270" class="label">TASK QUEUE</text>
+            <rect x="26" y="18" width="136" height="156" rx="22" fill="currentColor" />
+            <!-- Task rows carved as dark cutouts -->
+            <rect class="art-part p-task-1" x="50" y="54" width="84" height="14" rx="7" fill="#131315" />
+            <rect class="art-part p-task-2" x="50" y="88" width="64" height="14" rx="7" fill="#131315" />
+            <rect class="art-part p-task-3" x="50" y="122" width="52" height="14" rx="7" fill="#131315" />
+            <!-- Bold checkmark badge that stamps cleanly on hover -->
+            <g class="art-part p-check">
+                <circle cx="146" cy="140" r="36" fill="#131315" />
+                <circle cx="146" cy="140" r="30" fill="currentColor" />
+                <path
+                    d="M133 140.5 L142 149.5 L160 131"
+                    stroke="#131315"
+                    stroke-width="8.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                />
+            </g>
         </g>
 
-        <!-- Live Intelligence: chart + weather -->
+        <!-- 2. Live Intelligence: Staggered rising bars + upward momentum arrow -->
         <g v-else-if="type === 'live'">
-            <polyline
-                points="24,150 48,130 72,138 96,92 120,108 144,70 168,88 192,48 216,62 240,40"
-                stroke="currentColor"
-                stroke-opacity="0.85"
-                stroke-width="1.5"
-            />
-            <polyline
-                points="24,150 48,150 72,150 96,150 120,150 144,150 168,150 192,150 216,150 240,150 240,40 24,150"
-                fill="currentColor"
-                fill-opacity="0.06"
-                stroke="none"
-            />
-            <line x1="24" y1="150" x2="240" y2="150" stroke="currentColor" stroke-opacity="0.2" />
-            <text x="24" y="36" class="label">AAPL +0.7%</text>
-            <circle cx="192" cy="48" r="3.5" fill="currentColor" />
-            <line x1="192" y1="48" x2="220" y2="28" stroke="currentColor" stroke-opacity="0.4" stroke-dasharray="3 3" />
-            <text x="224" y="32" class="label">LIVE</text>
-
-            <path d="M48 200 A28 28 0 0 1 104 200" stroke="currentColor" stroke-opacity="0.5" />
-            <circle cx="76" cy="200" r="3" fill="currentColor" fill-opacity="0.8" />
-            <text x="120" y="204" class="label">26°</text>
+            <rect class="art-part p-bar-1" x="26" y="130" width="34" height="52" rx="10" fill="currentColor" fill-opacity="0.55" />
+            <rect class="art-part p-bar-2" x="78" y="104" width="34" height="78" rx="10" fill="currentColor" fill-opacity="0.75" />
+            <rect class="art-part p-bar-3" x="130" y="78" width="34" height="104" rx="10" fill="currentColor" />
+            <g class="art-part p-arrow">
+                <path
+                    d="M34 96 L80 56 L108 76 L156 32"
+                    stroke="currentColor"
+                    stroke-width="15"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                />
+                <path
+                    d="M126 26 H162 C165.3 26 168 28.7 168 32 V68 C168 73.3 161.5 76 157.8 72.2 L121.8 36.2 C118 32.5 120.7 26 126 26 Z"
+                    fill="currentColor"
+                />
+            </g>
         </g>
 
-        <!-- Privacy: shield -->
+        <!-- 3. Privacy First: Sculptural filled shield with padlock shackle that snaps shut on hover -->
         <g v-else-if="type === 'privacy'">
             <path
-                d="M140 36 L210 58 V120 C210 168 174 204 140 220 C106 204 70 168 70 120 V58 Z"
-                stroke="currentColor"
-                stroke-opacity="0.75"
-                stroke-width="1.5"
+                d="M100 18 L34 44 V92 C34 137.2 62.4 177.8 100 190 C137.6 177.8 166 137.2 166 92 V44 L100 18 Z"
                 fill="currentColor"
-                fill-opacity="0.04"
             />
-            <rect x="118" y="118" width="44" height="36" rx="4" stroke="currentColor" stroke-opacity="0.9" />
-            <path d="M128 118 V106 C128 94 133 88 140 88 C147 88 152 94 152 106 V118" stroke="currentColor" stroke-opacity="0.9" />
-            <circle cx="140" cy="134" r="3.5" fill="currentColor" />
-            <circle cx="140" cy="36" r="3" fill="currentColor" class="hot" />
-            <text x="70" y="250" class="label">LOCAL ONLY</text>
+            <!-- Padlock shackle: left leg shows a subtle unlocked gap at rest, snaps shut on hover -->
+            <path
+                class="art-part p-shackle"
+                d="M82 86 V76 C82 66.06 90.06 58 100 58 C109.94 58 118 66.06 118 76 V96"
+                stroke="#131315"
+                stroke-width="11"
+                stroke-linecap="round"
+                fill="none"
+            />
+            <!-- Solid padlock body -->
+            <rect class="art-part p-lock-body" x="70" y="92" width="60" height="46" rx="11" fill="#131315" />
+            <!-- Keyhole dot inside padlock -->
+            <circle cx="100" cy="115" r="7" fill="currentColor" />
         </g>
 
-        <!-- Flexibility: rearrangeable grid -->
+        <!-- 4. Infinite Flexibility: 4 bento tiles that cleanly rearrange into their mirror grid on hover -->
         <g v-else-if="type === 'flex'">
-            <rect x="40" y="40" width="90" height="70" rx="4" stroke="currentColor" stroke-opacity="0.7" />
-            <rect x="146" y="40" width="70" height="70" rx="4" stroke="currentColor" stroke-opacity="0.45" stroke-dasharray="4 3" />
-            <rect x="40" y="128" width="70" height="90" rx="4" stroke="currentColor" stroke-opacity="0.45" stroke-dasharray="4 3" />
-            <rect x="126" y="128" width="110" height="90" rx="4" stroke="currentColor" stroke-opacity="0.75" />
-            <!-- drag handle -->
-            <circle cx="216" cy="218" r="8" stroke="currentColor" stroke-opacity="0.9" fill="currentColor" fill-opacity="0.08" />
-            <line x1="211" y1="218" x2="221" y2="218" stroke="currentColor" stroke-opacity="0.9" />
-            <line x1="216" y1="213" x2="216" y2="223" stroke="currentColor" stroke-opacity="0.9" />
-            <path d="M216 40 L236 20" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3" />
-            <text x="40" y="250" class="label">DRAG · RESIZE</text>
+            <!-- Col 1: Tall (22..110) + Short (124..178) -> flips to Short (22..76) + Tall (90..178) -->
+            <rect class="art-part p-tile-a" x="22" y="22" width="72" height="88" rx="16" fill="currentColor" />
+            <rect class="art-part p-tile-b" x="22" y="124" width="72" height="54" rx="16" fill="currentColor" fill-opacity="0.58" />
+            <!-- Col 2: Short (22..76) + Tall (90..178) -> flips to Tall (22..110) + Short (124..178) -->
+            <rect class="art-part p-tile-c" x="108" y="22" width="72" height="54" rx="16" fill="currentColor" fill-opacity="0.58" />
+            <rect class="art-part p-tile-d" x="108" y="90" width="72" height="88" rx="16" fill="currentColor" />
         </g>
 
-        <!-- Themes: palette / wallpaper frame -->
+        <!-- 5. Beautifully Yours: Real swatch book fanning smoothly open around its bottom rivet -->
         <g v-else-if="type === 'theme'">
-            <rect x="48" y="40" width="180" height="120" rx="6" stroke="currentColor" stroke-opacity="0.55" />
-            <line x1="48" y1="70" x2="228" y2="70" stroke="currentColor" stroke-opacity="0.2" />
-            <circle cx="64" cy="55" r="4" stroke="currentColor" stroke-opacity="0.4" />
-            <circle cx="78" cy="55" r="4" stroke="currentColor" stroke-opacity="0.4" />
-            <circle cx="92" cy="55" r="4" stroke="currentColor" stroke-opacity="0.4" />
-            <!-- swatches -->
-            <rect x="64" y="100" width="28" height="28" rx="3" stroke="currentColor" stroke-opacity="0.35" fill="currentColor" fill-opacity="0.05" />
-            <rect x="100" y="100" width="28" height="28" rx="3" stroke="currentColor" stroke-opacity="0.55" fill="currentColor" fill-opacity="0.12" />
-            <rect x="136" y="100" width="28" height="28" rx="3" stroke="currentColor" stroke-opacity="0.9" fill="currentColor" fill-opacity="0.25" />
-            <rect x="172" y="100" width="28" height="28" rx="3" stroke="currentColor" stroke-opacity="0.4" fill="currentColor" fill-opacity="0.08" />
-            <circle cx="150" cy="114" r="3" fill="currentColor" />
-            <text x="48" y="196" class="label">THEME · SWATCH</text>
+            <rect
+                class="art-part p-swatch-left"
+                x="70"
+                y="28"
+                width="60"
+                height="148"
+                rx="18"
+                fill="currentColor"
+                fill-opacity="0.45"
+            />
+            <rect
+                class="art-part p-swatch-right"
+                x="70"
+                y="28"
+                width="60"
+                height="148"
+                rx="18"
+                fill="currentColor"
+                fill-opacity="0.7"
+            />
+            <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M88 22 H112 C121.941 22 130 30.059 130 40 V158 C130 167.941 121.941 176 112 176 H88 C78.059 176 70 167.941 70 158 V40 C70 30.059 78.059 22 88 22 Z M100 138 A11 11 0 1 0 100 160 A11 11 0 1 0 100 138 Z"
+                fill="currentColor"
+            />
         </g>
 
-        <!-- Smart Search -->
+        <!-- 6. Smart Search: Magnifying lens scans forward while the inner spark stays locked in center -->
         <g v-else-if="type === 'search'">
-            <rect x="36" y="48" width="220" height="40" rx="8" stroke="currentColor" stroke-opacity="0.7" />
-            <circle cx="58" cy="68" r="8" stroke="currentColor" stroke-opacity="0.9" />
-            <line x1="64" y1="74" x2="70" y2="80" stroke="currentColor" stroke-opacity="0.9" />
-            <line x1="78" y1="68" x2="180" y2="68" stroke="currentColor" stroke-opacity="0.3" />
-            <rect x="200" y="58" width="40" height="20" rx="3" stroke="currentColor" stroke-opacity="0.35" />
-            <text x="208" y="72" class="label tiny">↵</text>
-
-            <line x1="50" y1="110" x2="220" y2="110" stroke="currentColor" stroke-opacity="0.2" />
-            <line x1="50" y1="140" x2="190" y2="140" stroke="currentColor" stroke-opacity="0.35" />
-            <line x1="50" y1="170" x2="205" y2="170" stroke="currentColor" stroke-opacity="0.25" />
-            <line x1="50" y1="200" x2="160" y2="200" stroke="currentColor" stroke-opacity="0.2" />
-            <rect x="40" y="128" width="8" height="8" rx="1" stroke="currentColor" stroke-opacity="0.8" />
-            <text x="36" y="240" class="label">QUERY · RESULTS</text>
+            <g class="art-part p-lens">
+                <path
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                    d="M90 24 C126.451 24 156 53.549 156 90 C156 103.735 151.806 116.491 144.628 127.056 L176.222 158.65 C181.689 164.117 181.689 172.982 176.222 178.449 C170.755 183.917 161.89 183.917 156.423 178.449 L124.829 146.855 C114.264 154.033 101.508 158.227 87.773 158.227 C51.322 158.227 21.773 128.678 21.773 92.227 C21.773 55.776 53.549 24 90 24 Z M90 52 C69.013 52 52 69.013 52 90 C52 110.987 69.013 128 90 128 C110.987 128 128 110.987 128 90 C128 69.013 110.987 52 90 52 Z"
+                    fill="currentColor"
+                />
+                <path
+                    class="art-part p-spark"
+                    d="M90 68 L95.5 84.5 L112 90 L95.5 95.5 L90 112 L84.5 95.5 L68 90 L84.5 84.5 L90 68 Z"
+                    fill="currentColor"
+                    fill-opacity="0.82"
+                />
+            </g>
         </g>
     </svg>
 </template>
@@ -123,7 +131,6 @@
 <script setup>
 defineProps({
     type: { type: String, required: true },
-    viewBox: { type: String, default: '0 0 280 280' },
 });
 </script>
 
@@ -131,19 +138,87 @@ defineProps({
 .feature-art {
     width: 100%;
     height: 100%;
-    color: #F2F2F0;
+    color: #FFFFFF;
     display: block;
+    overflow: visible;
 }
 
-.label {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.14em;
-    fill: #8A8A90;
+.art-part {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.label.tiny {
-    font-size: 11px;
-    fill: rgba(242, 242, 240, 0.5);
+/* 1. Productivity: subtle task completion shift + confident checkmark stamp */
+.p-task-1 {
+    transform-origin: left center;
+}
+.p-task-2 {
+    transform-origin: left center;
+    transition-delay: 35ms;
+}
+.p-check {
+    transition: transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 2. Live Intelligence: bars grow from bottom in stagger + arrow climbs along slope */
+.p-bar-1,
+.p-bar-2,
+.p-bar-3 {
+    transform-origin: bottom center;
+}
+.p-bar-2 {
+    transition-delay: 50ms;
+}
+.p-bar-3 {
+    transition-delay: 100ms;
+}
+.p-arrow {
+    transition-delay: 40ms;
+}
+
+/* 3. Privacy: shackle rests slightly unlocked (-8px) and snaps down to lock */
+.p-shackle {
+    transform: translateY(-8px);
+    transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.p-lock-body {
+    transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 4. Flexibility: clean grid tile rearrangement */
+.p-tile-b,
+.p-tile-c {
+    transition-delay: 40ms;
+}
+
+/* 5. Beautifully Yours: pivot swatch blades around the shared bottom rivet (100, 149) */
+.p-swatch-left,
+.p-swatch-right {
+    transform-box: view-box;
+    transform-origin: 100px 149px;
+}
+.p-swatch-left {
+    transform: rotate(-13deg);
+}
+.p-swatch-right {
+    transform: rotate(13deg);
+}
+
+/* 6. Smart Search: lens pivots smoothly near handle grip, spark blooms & rotates */
+.p-lens {
+    transform-box: view-box;
+    transform-origin: 158px 160px;
+}
+.p-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .art-part {
+        transition: none !important;
+    }
 }
 </style>

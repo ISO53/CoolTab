@@ -22,67 +22,111 @@
         </div>
 
         <!-- Content State -->
-        <div v-else class="changelog-container">
-            <!-- Search & Filters -->
-            <div class="filter-bar glass-panel">
-                <div class="search-box">
-                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input 
-                        type="text" 
-                        v-model="searchQuery" 
-                        placeholder="Search versions, features, or updates..." 
-                        class="search-input"
-                    />
+        <div v-else class="releases-shell">
+            <aside class="page-toc" aria-label="Releases">
+                <nav ref="tocNavRef" class="toc-nav">
+                    <a
+                        v-for="release in releases"
+                        :key="'toc-' + release.tag_name"
+                        :ref="(el) => setTocLinkRef(el, releaseId(release.tag_name))"
+                        :href="'#' + releaseId(release.tag_name)"
+                        class="toc-link"
+                        :class="{ active: activeReleaseId === releaseId(release.tag_name) }"
+                        @click.prevent="scrollToRelease(release.tag_name)"
+                    >
+                        {{ formatReleaseNavLabel(release.tag_name) }}
+                    </a>
+                </nav>
+            </aside>
+
+            <div class="changelog-container">
+                <!-- Releases List -->
+                <div class="releases-list">
+                    <article
+                        v-for="(release, index) in releases"
+                        :key="release.tag_name"
+                        :id="releaseId(release.tag_name)"
+                        class="release-entry"
+                    >
+                        <div class="release-divider" v-if="index > 0"></div>
+
+                        <header class="release-header">
+                            <div class="tag-row">
+                                <span v-if="index === 0" class="tag tag-primary">LATEST</span>
+                                <span class="tag">{{ release.tag_name }}</span>
+                                <span class="tag">{{ formatDate(release.published_at) }}</span>
+                                <a :href="release.html_url" target="_blank" rel="noopener noreferrer" class="tag-github" title="View Release on GitHub">
+                                    <svg class="github-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                        <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </header>
+
+                        <h2 class="release-title">{{ release.name || 'Version ' + release.tag_name }}</h2>
+
+                        <div class="release-body" v-html="parseMarkdown(release.body)"></div>
+                    </article>
                 </div>
-                <span class="results-count">{{ filteredReleases.length }} versions found</span>
-            </div>
-
-            <!-- Empty Results -->
-            <div v-if="filteredReleases.length === 0" class="empty-results glass-panel">
-                <p>No release updates match your search term.</p>
-            </div>
-
-            <!-- Releases List -->
-            <div v-else class="releases-list">
-                <article 
-                    v-for="(release, index) in filteredReleases" 
-                    :key="release.tag_name" 
-                    class="release-entry"
-                >
-                    <div class="release-divider" v-if="index > 0"></div>
-
-                    <header class="release-header">
-                        <div class="tag-row">
-                            <span v-if="index === 0 && !searchQuery" class="tag tag-primary">LATEST</span>
-                            <span class="tag">{{ release.tag_name }}</span>
-                            <span class="tag">{{ formatDate(release.published_at) }}</span>
-                            <a :href="release.html_url" target="_blank" rel="noopener noreferrer" class="tag-github" title="View Release on GitHub">
-                                <svg class="github-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </header>
-
-                    <h2 class="release-title">{{ release.name || 'Version ' + release.tag_name }}</h2>
-                    
-                    <div class="release-body" v-html="parseMarkdown(release.body)"></div>
-                </article>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 
 const releases = ref([]);
 const loading = ref(true);
 const error = ref(null);
-const searchQuery = ref('');
+const activeReleaseId = ref('');
+const tocNavRef = ref(null);
+const tocLinkEls = {};
+
+const setTocLinkRef = (el, id) => {
+    if (el) tocLinkEls[id] = el;
+};
+
+const releaseId = (tag) => `release-${String(tag || '').replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+
+const formatReleaseNavLabel = (tag) => {
+    const clean = String(tag || '').trim();
+    if (!clean) return 'Release';
+    return clean.toLowerCase().startsWith('v') ? `Release ${clean}` : `Release v${clean}`;
+};
+
+const centerActiveTocLink = (id) => {
+    const nav = tocNavRef.value;
+    const link = tocLinkEls[id];
+    if (!nav || !link || window.innerWidth <= 1160) return;
+    const targetTop = link.offsetTop - nav.clientHeight / 2 + link.clientHeight / 2;
+    nav.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+};
+
+const scrollToRelease = (tag) => {
+    const id = releaseId(tag);
+    activeReleaseId.value = id;
+    centerActiveTocLink(id);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+};
+
+const updateActiveRelease = () => {
+    if (!releases.value.length) return;
+    const offset = 150;
+    let current = releaseId(releases.value[0].tag_name);
+    for (const r of releases.value) {
+        const id = releaseId(r.tag_name);
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= offset) {
+            current = id;
+        }
+    }
+    if (current !== activeReleaseId.value) {
+        activeReleaseId.value = current;
+        centerActiveTocLink(current);
+    }
+};
 
 const fetchReleases = async () => {
     loading.value = true;
@@ -99,6 +143,8 @@ const fetchReleases = async () => {
         error.value = err.message || 'Could not retrieve release history from API.';
     } finally {
         loading.value = false;
+        await nextTick();
+        updateActiveRelease();
     }
 };
 
@@ -177,26 +223,20 @@ const parseMarkdown = (markdown) => {
     return html;
 };
 
-const filteredReleases = computed(() => {
-    if (!searchQuery.value.trim()) return releases.value;
-    const query = searchQuery.value.toLowerCase().trim();
-    return releases.value.filter(release => {
-        const name = (release.name || '').toLowerCase();
-        const tag = (release.tag_name || '').toLowerCase();
-        const body = (release.body || '').toLowerCase();
-        return name.includes(query) || tag.includes(query) || body.includes(query);
-    });
+onMounted(async () => {
+    window.addEventListener('scroll', updateActiveRelease, { passive: true });
+    await fetchReleases();
 });
 
-onMounted(async () => {
-    await fetchReleases();
+onUnmounted(() => {
+    window.removeEventListener('scroll', updateActiveRelease);
 });
 </script>
 
 <style scoped>
 .releases-page {
     padding-bottom: 100px;
-    max-width: 900px !important;
+    max-width: 1440px !important;
     position: relative;
 }
 
@@ -246,52 +286,63 @@ onMounted(async () => {
     padding: 40px 0;
 }
 
-/* Filter Bar */
-.filter-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 24px;
-    margin-bottom: 30px;
-    border-radius: 30px;
+/* Releases layout: centered main column with left fade-masked TOC */
+.releases-shell {
+    display: grid;
+    grid-template-columns: minmax(196px, 1fr) minmax(0, 860px) minmax(196px, 1fr);
+    gap: 36px;
+    align-items: start;
 }
 
-.search-box {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex: 1;
-    max-width: 450px;
+.page-toc {
+    grid-column: 1;
+    justify-self: end;
+    width: 184px;
+    position: sticky;
+    top: 50dvh;
+    transform: translateY(-50%);
 }
 
-.search-box svg {
-    color: var(--text-muted);
-}
-
-.search-input {
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--text-main);
-    font-size: 0.95rem;
+.toc-nav {
+    position: relative;
     width: 100%;
-    font-family: inherit;
+    max-height: min(360px, 48dvh);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-left: 1px solid var(--border);
+    padding: 20px 8px 20px 16px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
 }
 
-.search-input::placeholder {
-    color: var(--text-muted);
+.toc-nav::-webkit-scrollbar {
+    display: none;
 }
 
-.results-count {
-    font-size: 0.85rem;
+.toc-link {
+    font-size: 0.86rem;
     color: var(--text-muted);
+    transition: color 150ms ease;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.toc-link:hover,
+.toc-link.active {
+    color: var(--text-main);
 }
 
 /* Releases */
 .changelog-container {
+    grid-column: 2;
     display: flex;
     flex-direction: column;
     gap: 24px;
+    min-width: 0;
 }
 
 .releases-list {
@@ -309,6 +360,7 @@ onMounted(async () => {
 /* Entry (no card/panel) */
 .release-entry {
     padding: 0;
+    scroll-margin-top: 96px;
 }
 
 /* Tags row */
@@ -473,6 +525,43 @@ onMounted(async () => {
     color: var(--text-muted);
 }
 
+@media (max-width: 1160px) {
+    .releases-shell {
+        max-width: 860px;
+        margin: 0 auto;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .changelog-container {
+        grid-column: 1;
+    }
+
+    .page-toc {
+        grid-column: 1;
+        justify-self: stretch;
+        width: 100%;
+        position: static;
+        transform: none;
+        display: block;
+    }
+
+    .toc-nav {
+        max-height: none;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        align-items: center;
+        gap: 16px;
+        border-left: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0 24px 14px 0;
+        mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    }
+}
+
 @media (max-width: 600px) {
     .releases-page {
         padding-bottom: 60px;
@@ -491,23 +580,9 @@ onMounted(async () => {
         font-size: 1rem;
     }
 
-
     .error-state {
         padding: 40px 20px;
         margin: 20px auto;
-    }
-
-    .filter-bar {
-        flex-direction: column;
-        gap: 16px;
-        align-items: stretch;
-        border-radius: 20px;
-        padding: 16px;
-        margin-bottom: 24px;
-    }
-
-    .search-input {
-        font-size: 16px; /* Prevents auto-zoom on iOS */
     }
 
     .release-divider {

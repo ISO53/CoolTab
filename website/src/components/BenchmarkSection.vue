@@ -1,7 +1,6 @@
 <template>
     <section class="benchmark-teaser container" ref="sectionRef">
         <div class="teaser-content">
-            <p class="fig-label">Benchmarks</p>
             <h2>Lightning Fast Performance</h2>
 
             <div class="stat-row">
@@ -102,21 +101,22 @@ h2 {
 
 .stat-row {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
     margin-bottom: 40px;
     width: 100%;
 }
 
 .stat-card {
-    padding: 36px 20px;
+    padding: 32px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    background: var(--bg-base);
 }
 
 .mono-stat {
@@ -159,6 +159,7 @@ h2 {
 
     .stat-card {
         align-items: flex-start;
+        padding: 24px 0;
     }
 }
 </style>

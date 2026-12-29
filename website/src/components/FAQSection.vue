@@ -2,7 +2,6 @@
     <section id="faq" class="faq-section container">
         <div class="faq-grid">
             <div class="section-header">
-                <p class="fig-label">FAQ</p>
                 <h2 class="title">Frequently Asked Questions</h2>
                 <p class="subtitle">Have questions? We have answers. If you can't find what you're looking for, we've compiled the most common inquiries here.</p>
             </div>
