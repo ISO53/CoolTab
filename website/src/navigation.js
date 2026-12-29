@@ -60,8 +60,10 @@ watch(currentRoute, updateDocumentMeta, { immediate: true })
 if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
 
 window.addEventListener('popstate', () => {
+  const nextPath = currentRoutePath()
+  if (nextPath === currentPath.value) return
   const scrollY = window.history.state?.scrollY || 0
-  currentPath.value = currentRoutePath()
+  currentPath.value = nextPath
   setTimeout(() => window.scrollTo(0, scrollY), PAGE_SWAP_MS)
 })
 
@@ -91,7 +93,28 @@ export function useNavigation() {
   const scrollToSection = (sectionId) => {
     const scroll = () => {
       const el = document.getElementById(sectionId)
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      if (!el) return
+
+      const nav = document.querySelector('.navbar')
+      const navBottom = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0
+      const rect = el.getBoundingClientRect()
+      const style = window.getComputedStyle(el)
+      const padTop = parseFloat(style.paddingTop) || 0
+      const padBottom = parseFloat(style.paddingBottom) || 0
+
+      const contentTop = rect.top + window.scrollY + padTop
+      const contentHeight = rect.height - padTop - padBottom
+      const usableHeight = window.innerHeight - navBottom
+
+      const targetY = contentHeight <= usableHeight
+        ? contentTop - navBottom - (usableHeight - contentHeight) / 2
+        : contentTop - navBottom - 24
+
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+      window.scrollTo({
+        top: Math.max(0, Math.min(targetY, maxScroll)),
+        behavior: 'smooth',
+      })
     }
     if (currentPath.value === '/') {
       scroll()

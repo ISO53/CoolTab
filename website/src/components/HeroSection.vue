@@ -1,5 +1,8 @@
 <script setup>
 import HeroCanvas from './HeroCanvas.vue';
+import { useNavigation } from '../navigation';
+
+const { scrollToSection } = useNavigation();
 </script>
 
 <template>
@@ -11,8 +14,8 @@ import HeroCanvas from './HeroCanvas.vue';
                     Customize your browser's new tab with brand new widgets, interactive themes, and seamless productivity tools.
                 </p>
                 <div class="hero-actions">
-                    <a href="#install" class="btn-primary">Install Extension</a>
-                    <a href="#features" class="btn-secondary">Explore Features</a>
+                    <a href="#install" class="btn-primary" @click.prevent="scrollToSection('install')">Install Extension</a>
+                    <a href="#features" class="btn-secondary" @click.prevent="scrollToSection('features')">Explore Features</a>
                 </div>
             </div>
             <div class="hero-shader">
